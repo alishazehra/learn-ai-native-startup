@@ -1,6 +1,6 @@
-Done when: venture/ folder exists, CLAUDE.md under 50 lines, decision log has first entry, founder-bio.md exists, and I can explain fork/clone/diff/commit/push in my own words.
 
 # Step 1: Your Founder Workspace
+**Done when**: venture/ folder exists, CLAUDE.md under 50 lines, decision log has first entry, founder-bio.md exists, and I can explain fork/clone/diff/commit/push in my own words.
 
 ## What I decided
 
