@@ -4,6 +4,8 @@ Before Claude Code (or Codex) writes your product, you decide what it is. In thi
 
 > 🚀 **For your venture:** Ledger Desk's first slice is one month of books kept and closed for one small shop: transactions in, categorized, matched to the bank, exceptions chased, reports out, signed by the accountant. Not payroll, not tax returns, not a second country. Those wait for evidence.
 
+> 🎓 **In a class?** This step is part of **class 10 of 31**, with step 16. Open the [class 10 workspace](../docs/classes/class-10.md) for the day's plan and prompts. In class: instructions 1 to 3. At home: instructions 4 to 8, the practice questions and `NOTES.md`. Studying on your own? Follow the step as written and submit once at the end ([semester edition](../docs/semester-edition.md)).
+
 > ✨ **Your Universal AI Application:** write both channels into your architecture now: the standalone AI Worker that does the work (step 18) and the MCP connector and apps that bring it inside Claude and ChatGPT (steps 21 and 38). One worker, one set of rules, two doors. See [where this fits in the architecture](../docs/universal-ai-application.md#the-architecture).
 
 **Time:** about 7 hours.
@@ -17,6 +19,10 @@ Before Claude Code (or Codex) writes your product, you decide what it is. In thi
 - [*The Founder's Playbook*](https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup), the MVP stage: defining your architecture before you build, and defining and enforcing your MVP scope.
 
 - [4.1 Six layers, six verbs](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/five-layers/). The book's architecture of every AI Worker: channels, runtime, memory, and the three governed records you map your product onto. Then [the SSoR tracks](https://agentfactory.panaversity.org/ai-worker-paradigm/the-architecture-in-one-picture/ssor-tracks/) for case files.
+
+**Optional reading (not graded):**
+
+- [The AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) (Louis Claxton, Anthropic, August 2026; one vendor's view of its own products, not a study). The Founder's Playbook says what to build first; this one is about how a team builds it with Claude Code as the developer. Its habits carry over if you use Codex. It describes six stages (plan, design, build, test, deploy, maintain), each ending in a file the next stage reads, such as a plan before any code, so people review the plan and the tests rather than every line. Its **Build** section matches this step: keep `CLAUDE.md` short ("When Claude makes a mistake twice, the correction goes into CLAUDE.md"), and treat skills as advice, so a rule that must always hold needs a check that blocks. It is written for teams with an engineering department, so take the habits, not the setup. You still make the design calls and commit by hand. The article doesn't change what you build.
 
 **Official docs:**
 
@@ -138,7 +144,7 @@ Review venture/product/spec.md against book lesson 33.2 and the expert's rules i
 **6. Sessions and permission.**
 
 ```text
-Create venture/product/docs/sessions/template.md (what each session reads first, its goal, its "done when", and what it records) and an empty log.md. Then draft venture/docs/data-permission.md: what data the slice touches, why, where it is stored, who can see it and how long it is kept, and a short permission request I can send to pilot customers. Leave space for redacted copies of their replies, and never write a customer's name.
+Create venture/product/docs/sessions/template.md (what each session reads first, its goal, its "done when", the plan it writes for me to approve before it changes any code, and what it records) and an empty log.md. Then draft venture/docs/data-permission.md: what data the slice touches, why, where it is stored, who can see it and how long it is kept, and a short permission request I can send to pilot customers. Leave space for redacted copies of their replies, and never write a customer's name.
 ```
 
 **7. Talk it through with your co-founder.** Defend the scope. Claude Code (or Codex) is your co-founder: it asks, challenges and proposes, and you decide.
@@ -156,7 +162,7 @@ Act as the co-founder who wants more features. Propose three tempting additions 
 
 ## Practice questions
 
-> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer on your own, without AI, in under two minutes each, then check all eleven against the answers at the end. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains.
+> 📝 **Practice in the PCSF-F style.** Eleven questions written like the exam's: most are short scenarios about another startup at a moment of decision, and some show an exhibit, ask for a calculation or ask for the right order. Each says how many answers to choose. Answer each on your own first, in under two minutes, before you see its answer: on your own with the answers at the end, or with the practice-questions skill. They were written for this academy, not taken from the exam, and they aren't graded. Record your score and the domains of your misses in `NOTES.md` ([step 52](../step-52-know-the-exam/) brings the scores together), and for every miss re-read the section the answer names. The [PCSF-F exam guide](../docs/pcsf-f-exam-guide.md) explains the domains. You can also answer them with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 17` and it shows one question at a time, waits for your answer, then marks it from the key and explains it, gives you the `Practice:` and `Missed:` lines for `NOTES.md`, and offers the book's own quiz questions for this step. In a class, practice questions are home work.
 
 **1.** A founder's MVP plan lists twelve features, each partly built. What does the academy recommend instead? *Choose one.*
 
