@@ -40,19 +40,47 @@ A **push** uploads my commits (and tags) from my computer to my fork on GitHub; 
 
 ## Dr. Gilsdorf grades for my founder bio
 
+One AI grader scored each version out of 10. No real accountant gave these grades. A claim about me that my answers don't support counts as a failed check, whatever the grade.
+
 | Version | Clear | Specific | Honest | Unsupported claims |
 | --- | --- | --- | --- | --- |
 | Draft | 8 | 5 | 7 | 0 |
 | Round 1 | 8.5 | 8 | 9 | 0 |
+| Round 2 | 9 | 8 | 9 | 0 |
+| Round 3 | 9 | 8.5 | 9 | 0 |
 
 **Evidence behind the grades:**
-- **Clear:** Short, plain sentences. Points lost: "AI-native" and "monthly close" are not explained for an accountant.
-- **Specific:** Draft had no first customer, skills, or ask. Round 1 names clothing retailers, WhatsApp and receipt photos, Rs. 500-1,000 per month, and my Agentic AI and full-stack skills.
-- **Honest:** Round 1 has its own "What I haven't done yet" section: no shopkeeper interviews, no validated willingness to pay, no complete product tested, still learning practical accounting.
+- **Clear:** Short, plain sentences. Round 2 explained "AI-native" as building with AI as my co-founder, and "monthly close" in plain words.
+- **Specific:** Names clothing retailers, WhatsApp and receipt photos, Rs. 500-1,000 per month, and my Agentic AI and full-stack skills. Round 3 added my bar for useful: at month-end the retailer can see profit, who owes them money, and who they must pay.
+- **Honest:** Its own "What I haven't done yet" section: no shopkeeper interviews, no validated willingness to pay, no complete product tested, still learning practical accounting.
 
 **What changed:**
 - **Round 1:** Added "What I bring", named the first customer and today's scattered records, added "What I haven't done yet", and added what I would ask of an accountant. No achievement was invented.
+- **Round 2:** Explained "AI-native" and "monthly close" in plain words for an accountant.
+- **Round 3:** Split long sentences and added my bar for useful.
 
+**Open gaps (still below 9.5, recorded here as the method allows):**
+- Specific is 8.5 because I have no real shopkeeper interview evidence yet. That comes from interviewing real retailers, not from rewriting.
+
+## End-of-step check
+
+One AI auditor checked this step against the README checklist item by item. It was an AI, not a person.
+
+| Round | Correctness | Safety and privacy | Clarity |
+| --- | --- | --- | --- |
+| 1 (before fixes) | 7 | 7.5 | 8 |
+| 2 (after fixes) | 9 | 9 | 9 |
+
+**What changed after round 1:**
+- Permissions fixed: delete, install and deploy now ask me first. Before, they ran without asking.
+- Ask rules tested in a normal session. In auto-approve mode they did not pause, so I do not use auto-approve mode.
+- Practice questions answered by me: 10 out of 11, with my answers recorded.
+- Co-founder interview summary and three biggest unknowns added to the decision log.
+- Founder bio improved in three graded rounds, with no unsupported claims.
+
+**Still open:**
+- Only I can do these: read every line of the diff in GitHub Desktop, commit, tag `step-01-done`, and push.
+- No real shopkeeper evidence yet, and no real accountant has checked Ledger Desk's rules yet.
 ## Practice questions
 
 **Score: 10 out of 11.** I answered on my own, without AI, before opening the answers.
