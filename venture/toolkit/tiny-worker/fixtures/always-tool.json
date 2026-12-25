@@ -1,0 +1,66 @@
+{
+  "note": "Offline fixture where the model asks for lookupCategories on every turn, to prove the five-turn cap stops the loop in code.",
+  "model": "qwen2.5:3b",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_loop_1",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 400, "output_tokens": 40 }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_loop_2",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 400, "output_tokens": 40 }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_loop_3",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 400, "output_tokens": 40 }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_loop_4",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 400, "output_tokens": 40 }
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_loop_5",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 400, "output_tokens": 40 }
+    }
+  ]
+}

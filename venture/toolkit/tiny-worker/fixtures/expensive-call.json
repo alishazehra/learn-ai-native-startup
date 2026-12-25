@@ -1,0 +1,18 @@
+{
+  "note": "Offline fixture whose first model call costs more than five cents at the test-only synthetic paid price ($3 input / $15 output per million tokens), to prove the dollar cap stops the loop in code.",
+  "model": "qwen2.5:3b",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_expensive_1",
+          "name": "lookupCategories",
+          "input": { "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR" }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": { "input_tokens": 12000, "output_tokens": 3000 }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "ledger-desk-tiny-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny hand-built AI Worker for Ledger Desk: one tool, one agent loop, two code-enforced caps, and a trace.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "run": "tsx src/run.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openai": "^7.82.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

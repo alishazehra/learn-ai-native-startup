@@ -1,0 +1,36 @@
+{
+  "note": "Model answers recorded from one real local Ollama run (qwen2.5:3b) on 2026-12-25T21:30:33.166Z. Replayed by tests with no key, no network and $0 cost.",
+  "model": "qwen2.5:3b",
+  "responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call_msqkrhb3",
+          "name": "lookupCategories",
+          "input": {
+            "bankLine": "METRO FLOUR SUPPLY 4,250.00 DR"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "usage": {
+        "input_tokens": 287,
+        "output_tokens": 36
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "The suggested category for the bank line 'METRO FLOUR SUPPLY 4,250.00 DR' is **Bakery Ingredients**. This suggestion is based on the lookup of the made-up bakery's chart of accounts, where 'FLOUR' is categorized under the 'Bakery Ingredients' category."
+        }
+      ],
+      "stop_reason": "stop",
+      "usage": {
+        "input_tokens": 484,
+        "output_tokens": 68
+      }
+    }
+  ]
+}
