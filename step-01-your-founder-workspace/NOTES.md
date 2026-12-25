@@ -42,43 +42,47 @@ I built it by choosing an answer for each part, then took Claude's suggestion to
 
 ## Dr. Gilsdorf grades for my founder bio
 
-Two independent AI graders (Claude agents my co-founder ran) scored each version out of 10. One played a qualified accountant reading it: an AI in that role, not a real accountant. The other graded it as the academy's step 1 grader. The scores below are averages of the two. A claim about me that my answers don't support counts as a failed check, whatever the grade.
-
-*Corrected on 11 December 2026: this paragraph said only that one grader "read it as a qualified accountant", which could be read as a real accountant's review. No real accountant gave these grades: both graders were AI.*
+One AI grader scored each version out of 10. No real accountant gave these grades. A claim about me that my answers don't support counts as a failed check, whatever the grade.
 
 | Version | Clear | Specific | Honest | Unsupported claims |
 | --- | --- | --- | --- | --- |
-| Draft | 8 | 7 | 8 | 3 |
-| Round 1 | 8 | 7.5 | 8.5 | 0 |
-| Round 2 | 8 | 8 | 9 | 0 |
-| Round 3 | 8 | 8 | 8 | 1 |
-| Round 4, first version (my choice, after the round limit) | 8 | 8 | 9 | 4 |
-| Round 4, final version | **8** | **8** | **9** | **0** |
+| Draft | 8 | 5 | 7 | 0 |
+| Round 1 | 8.5 | 8 | 9 | 0 |
+| Round 2 | 9 | 8 | 9 | 0 |
+| Round 3 | 9 | 8.5 | 9 | 0 |
 
-**Evidence behind the grades (round 3):**
-- **Clear:** short, plain sentences, with most jargon explained in place ("An AI worker (a program that uses AI to do a job)"). Points lost: "commit and push" is not explained for an accountant, and the tech experience line is a long list.
-- **Specific:** concrete details about the plan, the receipt photo, WhatsApp, the signed rules and their versions, and my hours. Points lost: "Who I am" is only two sentences, and "later in the academy" is vaguer than it could be.
-- **Honest:** the gaps have their own section, and the market belief is called untested. Points lost: the tech experience line claimed more than my answers, and "How I plan to build it" (a plan) sits under "What I bring".
+**Evidence behind the grades:**
+- **Clear:** Short, plain sentences. Round 2 explained "AI-native" as building with AI as my co-founder, and "monthly close" in plain words.
+- **Specific:** Names clothing retailers, WhatsApp and receipt photos, Rs. 500-1,000 per month, and my Agentic AI and full-stack skills. Round 3 added my bar for useful: at month-end the retailer can see profit, who owes them money, and who they must pay.
+- **Honest:** Its own "What I haven't done yet" section: no shopkeeper interviews, no validated willingness to pay, no complete product tested, still learning practical accounting.
 
 **What changed:**
-- **Round 1:** removed three claims my answers didn't support, explained jargon (DevOps, QA, AI worker), gathered every gap into "What I haven't done yet", and matched the ask to the accountant's real role: write down or check the rules, and sign them before any customer relies on them.
-- **Round 2:** explained "AI worker" before its first use, moved the plan for signed rules and their versions into "Why Ledger Desk", and tied each ask to the work it protects.
-- **Round 3:** cut the bio to under 500 words, explained the academy the first time it appears, and moved my possible switch to another idea into "What I haven't done yet", with a line saying the accountant should know before signing any rules.
-- **After round 3 (a failed check, not a new round):** round 3 brought back an over-claim. It said I had 2 to 5 years in *every* area, joined with "and". I fixed only that line, so it now matches my answers: 2 to 5 years in tech overall, across three areas. I also corrected "near the end of the academy" to "after the academy's 50 main steps", to match when I may switch. Two more independent AI checkers then tested every sentence against my answers. Both passed it, with no unsupported claim and no inaccuracy. That version was not re-graded.
-- **Round 4 (my choice, after the round limit):** I chose to fix the three gaps left after round 3. "Who I am" now says I work in tech and names the academy; the plan for signed rules and their versions moved out of "What I bring"; and "commit and push" became plain words. The first check found four lines that said more than my answers. Two of them came from Claude's own wording in this round: "It suggests changes" made Claude Code's part sound smaller than it is (it writes the code), and "so we can meet in the working day" assumed when the accountant is free. The other two: the DevOps explanation read like a description of my own work, and "such as Claude or ChatGPT" hinted at other apps. I fixed only those four lines. The final check passed: two independent AI checkers and both AI graders found no unsupported claim and no inaccuracy.
+- **Round 1:** Added "What I bring", named the first customer and today's scattered records, added "What I haven't done yet", and added what I would ask of an accountant. No achievement was invented.
+- **Round 2:** Explained "AI-native" and "monthly close" in plain words for an accountant.
+- **Round 3:** Split long sentences and added my bar for useful.
 
-**Evidence behind the final grades (round 4):**
-- **Clear (8):** short, plain sentences with jargon explained ("DevOps means putting software online and keeping it running", "QA means testing software"). Points lost: "GitHub" and "AI-native company" are not explained, the tech experience line and the channel sentence are dense, and at about 480 words it is a little over the ideal of 450.
-- **Specific (8):** concrete details, such as the receipt photo, each answer showing the signed rule and its version, my hours, and asks tied to real work. Points lost: "later in the academy" could name step 11, and it doesn't say why business hours matter to the reader.
-- **Honest (9):** a whole section on gaps, the market belief called untested, and a warning that I may switch ideas "before you agree to sign any rules". Point lost: the product paragraph uses "will" for a design that is still only planned.
-
-**Open gaps (each area is still below 9.5, so they are recorded here, as the method allows):**
-- Explain "GitHub" and "AI-native company" in plain words, and split the dense tech experience and channel sentences.
-- Say that interviews start at step 12, and that business hours are when café owners work.
-  - *Update, 11 December 2026:* step 7 chose small house builders, not café owners, so this gap now reads: when builders work.
-- Make the product paragraph read clearly as a plan, and cut about 30 words.
+**Open gaps (still below 9.5, recorded here as the method allows):**
+- Specific is 8.5 because I have no real shopkeeper interview evidence yet. That comes from interviewing real retailers, not from rewriting.
 
 ## End-of-step check
+
+One AI auditor checked this step against the README checklist item by item. It was an AI, not a person.
+
+| Round | Correctness | Safety and privacy | Clarity |
+| --- | --- | --- | --- |
+| 1 (before fixes) | 7 | 7.5 | 8 |
+| 2 (after fixes) | 9 | 9 | 9 |
+
+**What changed after round 1:**
+- Permissions fixed: delete, install and deploy now ask me first. Before, they ran without asking.
+- Ask rules tested in a normal session. In auto-approve mode they did not pause, so I do not use auto-approve mode.
+- Practice questions answered by me: 10 out of 11, with my answers recorded.
+- Co-founder interview summary and three biggest unknowns added to the decision log.
+- Founder bio improved in three graded rounds, with no unsupported claims.
+
+**Still open:**
+- Only I can do these: read every line of the diff in GitHub Desktop, commit, tag `step-01-done`, and push.
+- No real shopkeeper evidence yet, and no real accountant has checked Ledger Desk's rules yet.
 
 I ran the academy's end-of-step prompt. One AI auditor went through the step's tests and checklist item by item, three AI graders scored the whole step, and an AI skeptic checked every fix they proposed before Claude made it. All of them were Claude agents, not people.
 
