@@ -106,5 +106,5 @@ Step 2
 ## Reflection
 
 - **What I learned:** fork, clone, diff, commit and push, and setting permissions so my coding agent never commits or pushes without me.
-- **What was hard, and how I got past it:** Understanding fork, clone, diff, commit, push for the first time and setting permissions.
+- **What was hard, and how I got past it:** Understanding fork, clone, diff, commit, push and setting permissions.
 - **What I will learn next on my own:** Step 2, how AI workers work.
