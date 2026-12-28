@@ -1,0 +1,10 @@
+﻿version: "0.1"
+audiences:
+  ai-worker:
+    description: AI worker runtime
+  reviewer:
+    description: Human reviewer / founding partner
+approval_authorities:
+  - actors: [human:expert]
+takedown_authorities:
+  actors: [human:expert]

@@ -1,0 +1,28 @@
+# Pull requests that keep this project's pinned versions current.
+version: 2
+updates:
+  # The workflows pin their actions to exact commits, and nothing else moves
+  # them. A pull request runs every action publish.yml uses, in validate.yml. If
+  # you add one to publish.yml alone, its update first runs after the merge, in
+  # the job that holds your database credential.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # Packages: security fixes only, together in one pull request. They also need a
+  # switch this file cannot set: in the repository's Settings → Advanced Security,
+  # turn on "Dependabot security updates". The limit of 0 stops routine updates
+  # and not security ones: the site's versions come with ksor, tested together,
+  # through `ksor migrate --write-site`.
+  - package-ecosystem: npm
+    # Every folder with a package.json. The site's packages are listed in its own
+    # folder, and a folder missing here gets its fixes one by one, not grouped.
+    directories: ["/", "/system/site"]
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
