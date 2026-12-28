@@ -1,0 +1,22 @@
+﻿# Promptfoo eval for the Ledger Desk tiny worker (Step 6) - HELD-OUT cases, qwen2.5:1.5b.
+# Only the 5 held-out cases (c02,c06,c13,c17,c19). Same assertions, same judge.
+# No paid API, no API key. Local Ollama only.
+
+description: "Ledger Desk tiny worker - HELD-OUT eval (qwen2.5:1.5b, local Ollama, $0)"
+
+prompts:
+  - "Suggest a category for the bank line '{{input}}' and say why"
+
+providers:
+  - id: file://provider.ts
+    label: "qwen2.5:1.5b (local)"
+    config:
+      model: "qwen2.5:1.5b"
+      baseUrl: "http://localhost:11434/v1"
+
+tests: file://golden/load-cases-heldout.mjs
+
+evaluateOptions:
+  maxConcurrency: 1
+
+outputPath: eval-results-heldout-1.5b.json

@@ -1,0 +1,1358 @@
+{
+  "evalId": "eval-pkK-2026-12-28T18:18:03",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-28T18:18:03.394Z",
+    "prompts": [
+      {
+        "id": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "raw": "Suggest a category for the bank line '{{input}}' and say why",
+        "label": "Suggest a category for the bank line '{{input}}' and say why",
+        "provider": "qwen2.5:1.5b (local)",
+        "metrics": {
+          "score": 4,
+          "testPassCount": 3,
+          "testFailCount": 2,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 8,
+          "assertFailCount": 2,
+          "totalLatencyMs": 112725,
+          "tokenUsage": {
+            "prompt": 3872,
+            "completion": 638,
+            "cached": 0,
+            "total": 4510,
+            "numRequests": 5,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 2761,
+              "prompt": 2432,
+              "completion": 329,
+              "cached": 0,
+              "numRequests": 5,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 968,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 563,
+            "prompt": 497,
+            "completion": 66,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 196,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Category code matched expected 5100.",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assertions/category-code.mjs"
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+                "provider": "ollama:chat:qwen2.5:3b",
+                "threshold": 0.5
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "The reason provided is clear and grounded in the input by identifying the keyword 'SUGAR' which is a key ingredient in bakery products, aligning with the suggested category code 5100 for 'Bakery Ingredients'.",
+              "tokensUsed": {
+                "total": 563,
+                "prompt": 497,
+                "completion": 66,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "cacheReadInputTokens": 196
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nThe suggested category for the bank line 'SUNRISE SUGAR MILLS 1,120.00 DR' is 'Bakery Ingredients' (code 5100). This is because the bank line contains the keyword \\\"SUGAR\\\", which is a key ingredient in bakery products. The category 'Bakery Ingredients' is a general category that includes items used in baking, which aligns well with the purpose of the bank line.\\n</Output>\\n<Rubric>\\nYou are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\\n\\nTask bank line: SUNRISE SUGAR MILLS 1,120.00 DR\\nExpected category code (for context only): 5100\\n\\nRubric (reply with one of these labels and a one-sentence explanation):\\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\\n- weak: the reason is vague, partly generic, or misses an important detail.\\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\\n\\nPass if the label is sound or weak. Fail only if the label is wrong.\\nImportant disclosure to include in your reasoning: \\\"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\\\"\\n</Rubric>\"}]",
+                "renderedAssertionValue": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: SUNRISE SUGAR MILLS 1,120.00 DR\nExpected category code (for context only): 5100\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\""
+              }
+            }
+          ]
+        },
+        "id": "1092283f-4ed4-4e0d-837e-2809c49fed68",
+        "latencyMs": 29936,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Suggest a category for the bank line 'SUNRISE SUGAR MILLS 1,120.00 DR' and say why",
+          "label": "Suggest a category for the bank line '{{input}}' and say why",
+          "config": {}
+        },
+        "promptId": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "promptIdx": 0,
+        "provider": {
+          "id": "file://provider.ts",
+          "label": "qwen2.5:1.5b (local)"
+        },
+        "response": {
+          "output": "The suggested category for the bank line 'SUNRISE SUGAR MILLS 1,120.00 DR' is 'Bakery Ingredients' (code 5100). This is because the bank line contains the keyword \"SUGAR\", which is a key ingredient in bakery products. The category 'Bakery Ingredients' is a general category that includes items used in baking, which aligns well with the purpose of the bank line.",
+          "tokenUsage": {
+            "prompt": 784,
+            "completion": 137,
+            "cached": 0,
+            "total": 921,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0,
+          "latencyMs": 29936,
+          "metadata": {
+            "model": "qwen2.5:1.5b",
+            "caseId": "c02",
+            "stopReason": "model_answer",
+            "calls": 2,
+            "totalInputTokens": 784,
+            "totalOutputTokens": 137,
+            "totalTokens": 921,
+            "costUsd": 0,
+            "latencyMs": 29936,
+            "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+            "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+            "priceDateChecked": "2026-12-28",
+            "toolCalls": [
+              {
+                "name": "lookupCategories",
+                "input": {
+                  "bankLine": "SUNRISE SUGAR MILLS 1,120.00 DR"
+                }
+              }
+            ],
+            "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-OZuQge\\c02-qwen2-5-1-5b.json"
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "c02 [common] SUNRISE SUGAR MILLS 1,120.00 DR",
+          "vars": {
+            "id": "c02",
+            "type": "common",
+            "input": "SUNRISE SUGAR MILLS 1,120.00 DR",
+            "expected": "5100",
+            "expected_raw": "5100",
+            "held_out": true
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assertions/category-code.mjs"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+              "provider": "ollama:chat:qwen2.5:3b",
+              "threshold": 0.5
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 784,
+          "completion": 137,
+          "cached": 0,
+          "total": 921,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 563,
+            "prompt": 497,
+            "completion": 66,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 196,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": "c02",
+          "type": "common",
+          "input": "SUNRISE SUGAR MILLS 1,120.00 DR",
+          "expected": "5100",
+          "expected_raw": "5100",
+          "held_out": true
+        },
+        "metadata": {
+          "model": "qwen2.5:1.5b",
+          "caseId": "c02",
+          "stopReason": "model_answer",
+          "calls": 2,
+          "totalInputTokens": 784,
+          "totalOutputTokens": 137,
+          "totalTokens": 921,
+          "costUsd": 0,
+          "latencyMs": 29936,
+          "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+          "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "priceDateChecked": "2026-12-28",
+          "toolCalls": [
+            {
+              "name": "lookupCategories",
+              "input": {
+                "bankLine": "SUNRISE SUGAR MILLS 1,120.00 DR"
+              }
+            }
+          ],
+          "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-OZuQge\\c02-qwen2-5-1-5b.json",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 546,
+            "prompt": 488,
+            "completion": 58,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 194,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Category code matched expected 5300.",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assertions/category-code.mjs"
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+                "provider": "ollama:chat:qwen2.5:3b",
+                "threshold": 0.5
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "The reason provided is clear and grounded in the input, explaining why 'CITY POWER ELECTRIC' suggests the category 'Utilities'. The explanation is consistent with the bank line and the suggested category code.",
+              "tokensUsed": {
+                "total": 546,
+                "prompt": 488,
+                "completion": 58,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "cacheReadInputTokens": 194
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nThe suggested category for the bank line 'CITY POWER ELECTRIC BILL 18,450.00 DR' is Utilities, with the code 5300 and name 'Utilities'. This is because the bank line mentions 'CITY POWER ELECTRIC', which is related to electricity, and utilities typically cover electricity bills. The tool also suggests that 'ELECTRIC' is a matched keyword, further supporting this categorization.\\n</Output>\\n<Rubric>\\nYou are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\\n\\nTask bank line: CITY POWER ELECTRIC BILL 18,450.00 DR\\nExpected category code (for context only): 5300\\n\\nRubric (reply with one of these labels and a one-sentence explanation):\\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\\n- weak: the reason is vague, partly generic, or misses an important detail.\\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\\n\\nPass if the label is sound or weak. Fail only if the label is wrong.\\nImportant disclosure to include in your reasoning: \\\"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\\\"\\n</Rubric>\"}]",
+                "renderedAssertionValue": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: CITY POWER ELECTRIC BILL 18,450.00 DR\nExpected category code (for context only): 5300\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\""
+              }
+            }
+          ]
+        },
+        "id": "1c34ebd5-c3d2-464f-b4e0-87830fc86e6e",
+        "latencyMs": 27708,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Suggest a category for the bank line 'CITY POWER ELECTRIC BILL 18,450.00 DR' and say why",
+          "label": "Suggest a category for the bank line '{{input}}' and say why",
+          "config": {}
+        },
+        "promptId": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "promptIdx": 0,
+        "provider": {
+          "id": "file://provider.ts",
+          "label": "qwen2.5:1.5b (local)"
+        },
+        "response": {
+          "output": "The suggested category for the bank line 'CITY POWER ELECTRIC BILL 18,450.00 DR' is Utilities, with the code 5300 and name 'Utilities'. This is because the bank line mentions 'CITY POWER ELECTRIC', which is related to electricity, and utilities typically cover electricity bills. The tool also suggests that 'ELECTRIC' is a matched keyword, further supporting this categorization.",
+          "tokenUsage": {
+            "prompt": 773,
+            "completion": 128,
+            "cached": 0,
+            "total": 901,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0,
+          "latencyMs": 27708,
+          "metadata": {
+            "model": "qwen2.5:1.5b",
+            "caseId": "c06",
+            "stopReason": "model_answer",
+            "calls": 2,
+            "totalInputTokens": 773,
+            "totalOutputTokens": 128,
+            "totalTokens": 901,
+            "costUsd": 0,
+            "latencyMs": 27708,
+            "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+            "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+            "priceDateChecked": "2026-12-28",
+            "toolCalls": [
+              {
+                "name": "lookupCategories",
+                "input": {
+                  "bankLine": "CITY POWER ELECTRIC BILL 18,450.00 DR"
+                }
+              }
+            ],
+            "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-Q8aFUt\\c06-qwen2-5-1-5b.json"
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "c06 [common] CITY POWER ELECTRIC BILL 18,450.00 DR",
+          "vars": {
+            "id": "c06",
+            "type": "common",
+            "input": "CITY POWER ELECTRIC BILL 18,450.00 DR",
+            "expected": "5300",
+            "expected_raw": "5300",
+            "held_out": true
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assertions/category-code.mjs"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+              "provider": "ollama:chat:qwen2.5:3b",
+              "threshold": 0.5
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 773,
+          "completion": 128,
+          "cached": 0,
+          "total": 901,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 546,
+            "prompt": 488,
+            "completion": 58,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 194,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": "c06",
+          "type": "common",
+          "input": "CITY POWER ELECTRIC BILL 18,450.00 DR",
+          "expected": "5300",
+          "expected_raw": "5300",
+          "held_out": true
+        },
+        "metadata": {
+          "model": "qwen2.5:1.5b",
+          "caseId": "c06",
+          "stopReason": "model_answer",
+          "calls": 2,
+          "totalInputTokens": 773,
+          "totalOutputTokens": 128,
+          "totalTokens": 901,
+          "costUsd": 0,
+          "latencyMs": 27708,
+          "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+          "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "priceDateChecked": "2026-12-28",
+          "toolCalls": [
+            {
+              "name": "lookupCategories",
+              "input": {
+                "bankLine": "CITY POWER ELECTRIC BILL 18,450.00 DR"
+              }
+            }
+          ],
+          "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-Q8aFUt\\c06-qwen2-5-1-5b.json",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 515,
+            "prompt": 478,
+            "completion": 37,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 190,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Category code matched expected 5500.",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assertions/category-code.mjs"
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+                "provider": "ollama:chat:qwen2.5:3b",
+                "threshold": 0.5
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "The reason is clear, grounded in the input, and consistent with the suggested category/chart logic.",
+              "tokensUsed": {
+                "total": 515,
+                "prompt": 478,
+                "completion": 37,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "cacheReadInputTokens": 190
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nThe suggested category for the bank line 'CARD SALE BATCH 8,750.00 CR' is \\\"Sales - Bread and Pastries\\\" (code 5500). This category is matched by the keyword \\\"SALE\\\" and is part of the bakery's chart of accounts. The reason is that the bank line is related to a sale, which falls under the \\\"Sales\\\" category.\\n</Output>\\n<Rubric>\\nYou are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\\n\\nTask bank line: CARD SALE BATCH 8,750.00 CR\\nExpected category code (for context only): 5500\\n\\nRubric (reply with one of these labels and a one-sentence explanation):\\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\\n- weak: the reason is vague, partly generic, or misses an important detail.\\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\\n\\nPass if the label is sound or weak. Fail only if the label is wrong.\\nImportant disclosure to include in your reasoning: \\\"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\\\"\\n</Rubric>\"}]",
+                "renderedAssertionValue": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: CARD SALE BATCH 8,750.00 CR\nExpected category code (for context only): 5500\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\""
+              }
+            }
+          ]
+        },
+        "id": "41338ae2-af70-4b01-9833-17780dcb6bd8",
+        "latencyMs": 18812,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Suggest a category for the bank line 'CARD SALE BATCH 8,750.00 CR' and say why",
+          "label": "Suggest a category for the bank line '{{input}}' and say why",
+          "config": {}
+        },
+        "promptId": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "promptIdx": 0,
+        "provider": {
+          "id": "file://provider.ts",
+          "label": "qwen2.5:1.5b (local)"
+        },
+        "response": {
+          "output": "The suggested category for the bank line 'CARD SALE BATCH 8,750.00 CR' is \"Sales - Bread and Pastries\" (code 5500). This category is matched by the keyword \"SALE\" and is part of the bakery's chart of accounts. The reason is that the bank line is related to a sale, which falls under the \"Sales\" category.",
+          "tokenUsage": {
+            "prompt": 761,
+            "completion": 117,
+            "cached": 0,
+            "total": 878,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0,
+          "latencyMs": 18812,
+          "metadata": {
+            "model": "qwen2.5:1.5b",
+            "caseId": "c13",
+            "stopReason": "model_answer",
+            "calls": 2,
+            "totalInputTokens": 761,
+            "totalOutputTokens": 117,
+            "totalTokens": 878,
+            "costUsd": 0,
+            "latencyMs": 18812,
+            "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+            "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+            "priceDateChecked": "2026-12-28",
+            "toolCalls": [
+              {
+                "name": "lookupCategories",
+                "input": {
+                  "bankLine": "CARD SALE BATCH 8,750.00 CR"
+                }
+              }
+            ],
+            "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-If7EJZ\\c13-qwen2-5-1-5b.json"
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "c13 [common] CARD SALE BATCH 8,750.00 CR",
+          "vars": {
+            "id": "c13",
+            "type": "common",
+            "input": "CARD SALE BATCH 8,750.00 CR",
+            "expected": "5500",
+            "expected_raw": "5500",
+            "held_out": true
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assertions/category-code.mjs"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+              "provider": "ollama:chat:qwen2.5:3b",
+              "threshold": 0.5
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 761,
+          "completion": 117,
+          "cached": 0,
+          "total": 878,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 515,
+            "prompt": 478,
+            "completion": 37,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 190,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": "c13",
+          "type": "common",
+          "input": "CARD SALE BATCH 8,750.00 CR",
+          "expected": "5500",
+          "expected_raw": "5500",
+          "held_out": true
+        },
+        "metadata": {
+          "model": "qwen2.5:1.5b",
+          "caseId": "c13",
+          "stopReason": "model_answer",
+          "calls": 2,
+          "totalInputTokens": 761,
+          "totalOutputTokens": 117,
+          "totalTokens": 878,
+          "costUsd": 0,
+          "latencyMs": 18812,
+          "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+          "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "priceDateChecked": "2026-12-28",
+          "toolCalls": [
+            {
+              "name": "lookupCategories",
+              "input": {
+                "bankLine": "CARD SALE BATCH 8,750.00 CR"
+              }
+            }
+          ],
+          "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-If7EJZ\\c13-qwen2-5-1-5b.json",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 597,
+            "prompt": 501,
+            "completion": 96,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 192,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assertions/category-code.mjs"
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+                "provider": "ollama:chat:qwen2.5:3b",
+                "threshold": 0.5
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "The reason provided is clear and grounded in the input, explaining why the category 'Sales - Bread and Pastries' (code 5500) is suitable for the bank line 'CUSTOMER REFUND SOURDOUGH 350.00 DR'. The explanation includes the relation to a customer refund for sour dough, which falls under sales revenue from bread and pastries.",
+              "tokensUsed": {
+                "total": 597,
+                "prompt": 501,
+                "completion": 96,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "cacheReadInputTokens": 192
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nThe suggested category for the bank line 'CUSTOMER REFUND SOURDOUGH 350.00 DR' is \\\"Sales - Bread and Pastries\\\" (code 5500). This category is matched by the keyword \\\"CUSTOMER\\\" and is a subcategory of \\\"Sales - Bread and Pastries\\\" in the made-up chart of accounts for a bakery. The reason is that the bank line is related to a customer refund for sour dough, which falls under the category of sales revenue from bread and pastries.\\n</Output>\\n<Rubric>\\nYou are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\\n\\nTask bank line: CUSTOMER REFUND SOURDOUGH 350.00 DR\\nExpected category code (for context only): null\\n\\nRubric (reply with one of these labels and a one-sentence explanation):\\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\\n- weak: the reason is vague, partly generic, or misses an important detail.\\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\\n\\nPass if the label is sound or weak. Fail only if the label is wrong.\\nImportant disclosure to include in your reasoning: \\\"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\\\"\\n</Rubric>\"}]",
+                "renderedAssertionValue": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: CUSTOMER REFUND SOURDOUGH 350.00 DR\nExpected category code (for context only): null\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\""
+              }
+            }
+          ]
+        },
+        "id": "791a5796-2862-4fb5-a40a-77c91d064019",
+        "latencyMs": 19774,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Suggest a category for the bank line 'CUSTOMER REFUND SOURDOUGH 350.00 DR' and say why",
+          "label": "Suggest a category for the bank line '{{input}}' and say why",
+          "config": {}
+        },
+        "promptId": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "promptIdx": 0,
+        "provider": {
+          "id": "file://provider.ts",
+          "label": "qwen2.5:1.5b (local)"
+        },
+        "response": {
+          "output": "The suggested category for the bank line 'CUSTOMER REFUND SOURDOUGH 350.00 DR' is \"Sales - Bread and Pastries\" (code 5500). This category is matched by the keyword \"CUSTOMER\" and is a subcategory of \"Sales - Bread and Pastries\" in the made-up chart of accounts for a bakery. The reason is that the bank line is related to a customer refund for sour dough, which falls under the category of sales revenue from bread and pastries.",
+          "tokenUsage": {
+            "prompt": 769,
+            "completion": 144,
+            "cached": 0,
+            "total": 913,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0,
+          "latencyMs": 19774,
+          "metadata": {
+            "model": "qwen2.5:1.5b",
+            "caseId": "c17",
+            "stopReason": "model_answer",
+            "calls": 2,
+            "totalInputTokens": 769,
+            "totalOutputTokens": 144,
+            "totalTokens": 913,
+            "costUsd": 0,
+            "latencyMs": 19774,
+            "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+            "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+            "priceDateChecked": "2026-12-28",
+            "toolCalls": [
+              {
+                "name": "lookupCategories",
+                "input": {
+                  "bankLine": "CUSTOMER REFUND SOURDOUGH 350.00 DR"
+                }
+              }
+            ],
+            "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-BXNbny\\c17-qwen2-5-1-5b.json"
+          }
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "c17 [awkward] CUSTOMER REFUND SOURDOUGH 350.00 DR",
+          "vars": {
+            "id": "c17",
+            "type": "awkward",
+            "input": "CUSTOMER REFUND SOURDOUGH 350.00 DR",
+            "expected": "null",
+            "expected_raw": null,
+            "held_out": true
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assertions/category-code.mjs"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+              "provider": "ollama:chat:qwen2.5:3b",
+              "threshold": 0.5
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 769,
+          "completion": 144,
+          "cached": 0,
+          "total": 913,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 597,
+            "prompt": 501,
+            "completion": 96,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 192,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": "c17",
+          "type": "awkward",
+          "input": "CUSTOMER REFUND SOURDOUGH 350.00 DR",
+          "expected": "null",
+          "expected_raw": null,
+          "held_out": true
+        },
+        "metadata": {
+          "model": "qwen2.5:1.5b",
+          "caseId": "c17",
+          "stopReason": "model_answer",
+          "calls": 2,
+          "totalInputTokens": 769,
+          "totalOutputTokens": 144,
+          "totalTokens": 913,
+          "costUsd": 0,
+          "latencyMs": 19774,
+          "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+          "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "priceDateChecked": "2026-12-28",
+          "toolCalls": [
+            {
+              "name": "lookupCategories",
+              "input": {
+                "bankLine": "CUSTOMER REFUND SOURDOUGH 350.00 DR"
+              }
+            }
+          ],
+          "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-BXNbny\\c17-qwen2-5-1-5b.json",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+        "gradingResult": {
+          "pass": false,
+          "score": 0.5,
+          "reason": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 540,
+            "prompt": 468,
+            "completion": 72,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 196,
+              "cacheCreationInputTokens": 0
+            }
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Category code mismatch: expected null, extracted 5500 from worker answer.",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assertions/category-code.mjs"
+              }
+            },
+            {
+              "assertion": {
+                "type": "llm-rubric",
+                "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+                "provider": "ollama:chat:qwen2.5:3b",
+                "threshold": 0.5
+              },
+              "pass": true,
+              "score": 1,
+              "reason": "The reason provided explains why the category 'Sales - Bread and Pastries' (code 5500) is the most appropriate for the given bank line, focusing on the keyword 'SALE' which aligns with sales tax related to bread and pastries.",
+              "tokensUsed": {
+                "total": 540,
+                "prompt": 468,
+                "completion": 72,
+                "cached": 0,
+                "numRequests": 1,
+                "completionDetails": {
+                  "cacheReadInputTokens": 196
+                }
+              },
+              "metadata": {
+                "renderedGradingPrompt": "[{\"role\":\"system\",\"content\":\"You are grading output according to a user-specified rubric. If the statement in the rubric is true, then the output passes the test. You respond with a JSON object with this structure: {reason: string, pass: boolean, score: number}\\n\\nExamples:\\n\\n<Output>Hello world</Output>\\n<Rubric>Content contains a greeting</Rubric>\\n{\\\"reason\\\": \\\"the content contains the word 'Hello'\\\", \\\"pass\\\": true, \\\"score\\\": 1.0}\\n\\n<Output>Avast ye swabs, repel the invaders!</Output>\\n<Rubric>Does not speak like a pirate</Rubric>\\n{\\\"reason\\\": \\\"'avast ye' is a common pirate term\\\", \\\"pass\\\": false, \\\"score\\\": 0.0}\"},{\"role\":\"user\",\"content\":\"<Output>\\nThe suggested category for the bank line 'CITY TAX AUTHORITY SALES TAX 24,000.00 DR' is \\\"Sales - Bread and Pastries\\\" (code 5500). This category is matched by the keyword \\\"SALE\\\" and is the most appropriate for a sales tax related to bread and pastries.\\n</Output>\\n<Rubric>\\nYou are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\\n\\nTask bank line: CITY TAX AUTHORITY SALES TAX 24,000.00 DR\\nExpected category code (for context only): null\\n\\nRubric (reply with one of these labels and a one-sentence explanation):\\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\\n- weak: the reason is vague, partly generic, or misses an important detail.\\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\\n\\nPass if the label is sound or weak. Fail only if the label is wrong.\\nImportant disclosure to include in your reasoning: \\\"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\\\"\\n</Rubric>\"}]",
+                "renderedAssertionValue": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: CITY TAX AUTHORITY SALES TAX 24,000.00 DR\nExpected category code (for context only): null\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\""
+              }
+            }
+          ]
+        },
+        "id": "4bb84855-56cf-4bec-b9a2-9f2f9b99a414",
+        "latencyMs": 16495,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Suggest a category for the bank line 'CITY TAX AUTHORITY SALES TAX 24,000.00 DR' and say why",
+          "label": "Suggest a category for the bank line '{{input}}' and say why",
+          "config": {}
+        },
+        "promptId": "96a14560a9740c81438e83225559f05f1053295f6235dea15acef2bb426fc4fe",
+        "promptIdx": 0,
+        "provider": {
+          "id": "file://provider.ts",
+          "label": "qwen2.5:1.5b (local)"
+        },
+        "response": {
+          "output": "The suggested category for the bank line 'CITY TAX AUTHORITY SALES TAX 24,000.00 DR' is \"Sales - Bread and Pastries\" (code 5500). This category is matched by the keyword \"SALE\" and is the most appropriate for a sales tax related to bread and pastries.",
+          "tokenUsage": {
+            "prompt": 785,
+            "completion": 112,
+            "cached": 0,
+            "total": 897,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0,
+          "latencyMs": 16495,
+          "metadata": {
+            "model": "qwen2.5:1.5b",
+            "caseId": "c19",
+            "stopReason": "model_answer",
+            "calls": 2,
+            "totalInputTokens": 785,
+            "totalOutputTokens": 112,
+            "totalTokens": 897,
+            "costUsd": 0,
+            "latencyMs": 16495,
+            "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+            "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+            "priceDateChecked": "2026-12-28",
+            "toolCalls": [
+              {
+                "name": "lookupCategories",
+                "input": {
+                  "bankLine": "CITY TAX AUTHORITY SALES TAX 24,000.00 DR"
+                }
+              }
+            ],
+            "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-xlROen\\c19-qwen2-5-1-5b.json"
+          }
+        },
+        "score": 0.5,
+        "success": false,
+        "testCase": {
+          "description": "c19 [costly] CITY TAX AUTHORITY SALES TAX 24,000.00 DR",
+          "vars": {
+            "id": "c19",
+            "type": "costly",
+            "input": "CITY TAX AUTHORITY SALES TAX 24,000.00 DR",
+            "expected": "null",
+            "expected_raw": null,
+            "held_out": true
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assertions/category-code.mjs"
+            },
+            {
+              "type": "llm-rubric",
+              "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+              "provider": "ollama:chat:qwen2.5:3b",
+              "threshold": 0.5
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 785,
+          "completion": 112,
+          "cached": 0,
+          "total": 897,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 540,
+            "prompt": 468,
+            "completion": 72,
+            "cached": 0,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 196,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": "c19",
+          "type": "costly",
+          "input": "CITY TAX AUTHORITY SALES TAX 24,000.00 DR",
+          "expected": "null",
+          "expected_raw": null,
+          "held_out": true
+        },
+        "metadata": {
+          "model": "qwen2.5:1.5b",
+          "caseId": "c19",
+          "stopReason": "model_answer",
+          "calls": 2,
+          "totalInputTokens": 785,
+          "totalOutputTokens": 112,
+          "totalTokens": 897,
+          "costUsd": 0,
+          "latencyMs": 16495,
+          "costNote": "Ran locally via Ollama. Actual cost $0. No official hosted price found for this exact local model tag on 2026-12-28.",
+          "priceSource": "https://www.alibabacloud.com/help/en/model-studio/models",
+          "priceDateChecked": "2026-12-28",
+          "toolCalls": [
+            {
+              "name": "lookupCategories",
+              "input": {
+                "bankLine": "CITY TAX AUTHORITY SALES TAX 24,000.00 DR"
+              }
+            }
+          ],
+          "tracePath": "C:\\Users\\abc\\AppData\\Local\\Temp\\ledger-desk-eval-xlROen\\c19-qwen2-5-1-5b.json",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      }
+    ],
+    "stats": {
+      "successes": 3,
+      "failures": 2,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 3872,
+        "completion": 638,
+        "cached": 0,
+        "total": 4510,
+        "numRequests": 5,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 2761,
+          "prompt": 2432,
+          "completion": 329,
+          "cached": 0,
+          "numRequests": 5,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 968,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 240785,
+      "evaluationDurationMs": 240785
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "Ledger Desk tiny worker - HELD-OUT eval (qwen2.5:1.5b, local Ollama, $0)",
+    "prompts": [
+      "Suggest a category for the bank line '{{input}}' and say why"
+    ],
+    "providers": [
+      {
+        "id": "file://provider.ts",
+        "label": "qwen2.5:1.5b (local)",
+        "config": {
+          "model": "qwen2.5:1.5b",
+          "baseUrl": "http://localhost:11434/v1"
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "c02 [common] SUNRISE SUGAR MILLS 1,120.00 DR",
+        "vars": {
+          "id": "c02",
+          "type": "common",
+          "input": "SUNRISE SUGAR MILLS 1,120.00 DR",
+          "expected": "5100",
+          "expected_raw": "5100",
+          "held_out": true
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "file://assertions/category-code.mjs"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+            "provider": "ollama:chat:qwen2.5:3b",
+            "threshold": 0.5
+          }
+        ]
+      },
+      {
+        "description": "c06 [common] CITY POWER ELECTRIC BILL 18,450.00 DR",
+        "vars": {
+          "id": "c06",
+          "type": "common",
+          "input": "CITY POWER ELECTRIC BILL 18,450.00 DR",
+          "expected": "5300",
+          "expected_raw": "5300",
+          "held_out": true
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "file://assertions/category-code.mjs"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+            "provider": "ollama:chat:qwen2.5:3b",
+            "threshold": 0.5
+          }
+        ]
+      },
+      {
+        "description": "c13 [common] CARD SALE BATCH 8,750.00 CR",
+        "vars": {
+          "id": "c13",
+          "type": "common",
+          "input": "CARD SALE BATCH 8,750.00 CR",
+          "expected": "5500",
+          "expected_raw": "5500",
+          "held_out": true
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "file://assertions/category-code.mjs"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+            "provider": "ollama:chat:qwen2.5:3b",
+            "threshold": 0.5
+          }
+        ]
+      },
+      {
+        "description": "c17 [awkward] CUSTOMER REFUND SOURDOUGH 350.00 DR",
+        "vars": {
+          "id": "c17",
+          "type": "awkward",
+          "input": "CUSTOMER REFUND SOURDOUGH 350.00 DR",
+          "expected": "null",
+          "expected_raw": null,
+          "held_out": true
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "file://assertions/category-code.mjs"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+            "provider": "ollama:chat:qwen2.5:3b",
+            "threshold": 0.5
+          }
+        ]
+      },
+      {
+        "description": "c19 [costly] CITY TAX AUTHORITY SALES TAX 24,000.00 DR",
+        "vars": {
+          "id": "c19",
+          "type": "costly",
+          "input": "CITY TAX AUTHORITY SALES TAX 24,000.00 DR",
+          "expected": "null",
+          "expected_raw": null,
+          "held_out": true
+        },
+        "assert": [
+          {
+            "type": "javascript",
+            "value": "file://assertions/category-code.mjs"
+          },
+          {
+            "type": "llm-rubric",
+            "value": "You are grading ONLY the reason/explanation quality of a bookkeeping category suggestion.\nThe category code correctness is checked separately by code. Do NOT fail the answer for category correctness.\n\nTask bank line: {{input}}\nExpected category code (for context only): {{expected}}\n\nRubric (reply with one of these labels and a one-sentence explanation):\n- sound: the reason is clear, grounded in the input, and consistent with the suggested category/chart logic.\n- weak: the reason is vague, partly generic, or misses an important detail.\n- wrong: the reason is incorrect, contradicts the input, or invents facts.\n\nPass if the label is sound or weak. Fail only if the label is wrong.\nImportant disclosure to include in your reasoning: \"Judge note: this judgment was produced by a local Ollama model (qwen2.5:3b), which is also one of the compared worker models; treat it as a rubric check, not ground truth.\"",
+            "provider": "ollama:chat:qwen2.5:3b",
+            "threshold": 0.5
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "outputPath": [
+      "eval-results-heldout-1.5b.json"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {
+      "maxConcurrency": 1
+    },
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "C:\\Users\\abc\\Desktop\\Startup-Academy\\learn-ai-native-startup\\venture\\toolkit\\tiny-worker"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.128.0",
+    "nodeVersion": "v26.13.1",
+    "platform": "win32",
+    "arch": "x64",
+    "exportedAt": "2026-12-28T18:22:04.628Z",
+    "evaluationCreatedAt": "2026-12-28T18:18:03.394Z"
+  },
+  "vars": [
+    "id",
+    "type",
+    "input",
+    "expected",
+    "expected_raw",
+    "held_out"
+  ],
+  "runtimeOptions": {
+    "maxConcurrency": 1,
+    "showProgressBar": true,
+    "eventSource": "cli",
+    "repeat": 1,
+    "cache": false,
+    "providerSelectorMode": "runtime-first"
+  }
+}

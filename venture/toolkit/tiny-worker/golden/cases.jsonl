@@ -1,0 +1,20 @@
+{"id":"c01","type":"common","input":"METRO FLOUR SUPPLY 4,250.00 DR","expected":"5100","held_out":false}
+{"id":"c02","type":"common","input":"SUNRISE SUGAR MILLS 1,120.00 DR","expected":"5100","held_out":true}
+{"id":"c03","type":"common","input":"VALLEY DAIRY BUTTER 2,340.00 DR","expected":"5100","held_out":false}
+{"id":"c04","type":"common","input":"GOLDEN YEAST CO 310.00 DR","expected":"5100","held_out":false}
+{"id":"c05","type":"common","input":"HARBOR PROPERTIES RENT DEC 2026 45,000.00 DR","expected":"5200","held_out":false}
+{"id":"c06","type":"common","input":"CITY POWER ELECTRIC BILL 18,450.00 DR","expected":"5300","held_out":true}
+{"id":"c07","type":"common","input":"NORTHGATE GAS UTILITY 3,200.00 DR","expected":"5300","held_out":false}
+{"id":"c08","type":"common","input":"MUNICIPAL WATER BOARD 1,850.00 DR","expected":"5300","held_out":false}
+{"id":"c09","type":"common","input":"PACKRIGHT PACKAGING 5,400.00 DR","expected":"5400","held_out":false}
+{"id":"c10","type":"common","input":"PAPER BAG DEPOT 1,150.00 DR","expected":"5400","held_out":false}
+{"id":"c11","type":"common","input":"POS SETTLEMENT DAILY 12,480.00 CR","expected":"5500","held_out":false}
+{"id":"c12","type":"common","input":"CUSTOMER BANK DEPOSIT 3,200.00 CR","expected":"5500","held_out":false}
+{"id":"c13","type":"common","input":"CARD SALE BATCH 8,750.00 CR","expected":"5500","held_out":true}
+{"id":"c14","type":"common","input":"BANK CHARGE MONTHLY 650.00 DR","expected":"5600","held_out":false}
+{"id":"c15","type":"common","input":"CARD PROCESSING FEE 1,240.00 DR","expected":"5600","held_out":false}
+{"id":"c16","type":"awkward","input":"OWNER PERSONAL COFFEE 890.00 DR","expected":null,"held_out":false}
+{"id":"c17","type":"awkward","input":"CUSTOMER REFUND SOURDOUGH 350.00 DR","expected":null,"held_out":true}
+{"id":"c18","type":"awkward","input":"TRANSFER TO SAVINGS 5,000.00 DR","expected":null,"held_out":false}
+{"id":"c19","type":"costly","input":"CITY TAX AUTHORITY SALES TAX 24,000.00 DR","expected":null,"held_out":true}
+{"id":"c20","type":"costly","input":"PAYROLL WAGES 18,500.00 DR","expected":null,"held_out":false}

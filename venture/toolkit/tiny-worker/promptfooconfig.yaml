@@ -1,0 +1,27 @@
+# Promptfoo eval for the Ledger Desk tiny worker (Step 6).
+# Runs the worker on the NON-held-out golden cases only.
+# No paid API, no API key. Local Ollama only.
+#
+# Judge (llm-rubric) uses local ollama qwen2.5:3b for reason quality only.
+# The category code is checked by a deterministic code assertion.
+# Disclosure: the judge model (qwen2.5:3b) is also one of the compared worker
+# models; its judgment is a rubric check, not ground truth.
+
+description: "Ledger Desk tiny worker - golden set eval (local Ollama, $0)"
+
+prompts:
+  - "Suggest a category for the bank line '{{input}}' and say why"
+
+providers:
+  - id: file://provider.ts
+    label: "qwen2.5:3b (local)"
+    config:
+      model: "qwen2.5:3b"
+      baseUrl: "http://localhost:11434/v1"
+
+tests: file://golden/load-cases.mjs
+
+evaluateOptions:
+  maxConcurrency: 1
+
+outputPath: eval-results.json
