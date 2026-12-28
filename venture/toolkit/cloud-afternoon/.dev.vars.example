@@ -1,0 +1,1 @@
+DATABASE_URL=postgresql://ledger_desk_app:<password>@<neon-host>/neondb?sslmode=require&channel_binding=require
