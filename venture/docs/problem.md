@@ -46,6 +46,16 @@ Independent retailers with 1 to 3 shops, where the owner or a family member does
 | 2 | Owner pays for help now or paid last year. | 4 of 10 paid someone for books help. | "Last time you paid someone for books help, how much did you pay and what did they do?" | Change price or buyer. Do not build. Evidence so far: one retailer already pays Rs 5,000 (measured). |
 | 3 | Owner will share parchi and bank record with an outside service. | 5 of 10 shared records with a bookkeeper or accountant before. | "Last time you gave records to someone outside your shop, what did you share and what happened?" | Sell through partner/accountant referral only. |
 
+## Evidence update (Step 12, 2026-12-29)
+
+- Six real anonymized interviews recorded so far (INT-01 to INT-06), same-day debriefs. Five is the floor met; ten not reached yet (more outreach continuing).
+- Hours range (last month, reported): 11 to 25 hours.
+- Days late (reported): 3 to 10 days.
+- Payment for help: four of five new interviews paid Rs 3,000 to Rs 7,000 for help; one paid nobody and spent 20 hours (and closed 8 days late). INT-01 (Step 9/earlier) paid Rs 5,000.
+- All six reported scattered records (registers/diaries/Excel/software/WhatsApp/receipts in files or bags/cartons) and manual reconciliation work.
+- Known limitation: INT-02 to INT-06 were known persons; strangers still needed.
+- Kill criteria unchanged. No new problem version added (only suggest in NOTES if needed).
+
 ## Devil's advocate case (against)
 
 - The problem is mild: owners manage "good enough" with notebook/WhatsApp.
