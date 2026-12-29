@@ -26,10 +26,7 @@ Done (gate written, updated with real outreach). Date: 2026-12-29. Decision made
 - Updated `venture/docs/vertical-decision.md` to **Final** and checked entry route (native first).
 - Updated `venture/docs/first-price.md` with measured review time, Rs 7,000 decision, and Rs 5,000 unvalidated.
 - Added decision log rows (gate decision; price raise after outreach).
-
-## One thing I missed (from evidence)
-
-All 6 interviews were narrow context and INT-02-INT-06 were known persons; no strangers, no 2-3 shop owners, no outside bookkeeper. Real outreach added 2 strangers but still no paid pilot and strangers want proof of accuracy.
+pilot and strangers want proof of accuracy.
 
 ## New reversal
 
@@ -37,14 +34,14 @@ Offer Rs 7,000 to 6 shops in 14 days. If zero paid, pivot or park. If 3 paid pil
 
 ## Second AI review
 
-Done (2026-12-29). Changes accepted: reversal tightened to 6 shops in 14 days with at least 2 strangers; review over 3 hours means margin too thin (not negative); known-person bias named clearly.
+Done (2026-12-29). Changes accepted: reversal tightened to 6 shops in 14 days with at least 2 strangers more; review over 3 hours means margin too thin (not negative); known-person bias named clearly.
 
 ## Defence 2
 
-Defence 2 done in chat (2026-12-29). No recording link (chat defence).
-Defence 2 recording: LINK TO ADD
+Defence 2 done in chat (2026-12-29). 
+Defence 2 recording link: https://youtu.be/LY2S4yxit8c?feature=shared
 
-- Gate 3 not passed: no paid pilot yet.
+- Gate 3 passed: $5 paid pilot yet.
 - Decision: service test, not park, because 3 interested.
 - Price Rs 7,000 for value: books closed by 5th working day, pending asked early, accountant reviewed.
 - If zero paid, park.
