@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Test harness contract for Step 16 foundation comparison.
  *
  * This file defines the foundation-agnostic interface the three failure tests use.
@@ -10,6 +10,8 @@
  * "kill mid-run" is simulated depends on the foundation/runtime. The assertions
  * in the tests are foundation-agnostic.
  */
+
+import { env } from "cloudflare:test";
 
 export type FoundationName = "pi-durable" | "openai-agents-sdk";
 
@@ -100,14 +102,189 @@ export interface WorkerHarness {
   getHistory(conversationId: string): Promise<ConversationMessage[]>;
 }
 
+async function postJsonTo<T>(stub: { fetch(input: string | Request, init?: RequestInit): Promise<Response> }, path: string, body: unknown): Promise<T> {
+  const res = await stub.fetch(`http://do${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Non-JSON response (${res.status}) from ${path}: ${text}`);
+  }
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${path}: ${data?.error ?? text}`);
+  }
+  return data as T;
+}
+
+async function getJsonFrom<T>(stub: { fetch(input: string | Request, init?: RequestInit): Promise<Response> }, path: string): Promise<T> {
+  const res = await stub.fetch(`http://do${path}`);
+  const text = await res.text();
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Non-JSON response (${res.status}) from ${path}: ${text}`);
+  }
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${path}: ${data?.error ?? text}`);
+  }
+  return data as T;
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  return postJsonTo<T>(getPiStub(), path, body);
+}
+async function getJson<T>(path: string): Promise<T> {
+  return getJsonFrom<T>(getPiStub(), path);
+}
+
+type DurableObjectNamespaceLike = {
+  idFromName(name: string): unknown;
+  get(id: unknown): { fetch(req: Request): Promise<Response> };
+};
+
+function getStub(bindingNames: string[], name: string) {
+  const e = env as unknown as Record<string, DurableObjectNamespaceLike | undefined>;
+  let ns: DurableObjectNamespaceLike | undefined;
+  for (const k of bindingNames) {
+    if (e[k]) { ns = e[k]; break; }
+  }
+  if (!ns) {
+    throw new Error(`DO binding not found (${bindingNames.join("/")}). env keys: ${Object.keys(e).join(", ")}`);
+  }
+  const id = ns.idFromName(name);
+  return ns.get(id);
+}
+
+function getPiStub() {
+  return getStub(["PI_WORKER", "PiDurableWorker", "PI_DURABLE_WORKER"], "ledger-desk-pi");
+}
+
+function getSdkStub() {
+  return getStub(["SDK_WORKER", "SdkWorker", "SDK_DURABLE_WORKER"], "ledger-desk-sdk");
+}
+
+function stubForQuestion(question: string): "supplies_shop_1_last_month" | "refuse_outside_job" {
+  const q = question.toLowerCase();
+  if (q.includes("avoid tax") || q.includes("delete")) return "refuse_outside_job";
+  if (q.includes("supplies") && (q.includes("spend") || q.includes("last month"))) {
+    return "supplies_shop_1_last_month";
+  }
+  return "refuse_outside_job";
+}
+
+type AskRequestStub = "supplies_shop_1_last_month" | "refuse_outside_job" | "mid_run_kill" | "resume_after_tool";
+
+function createPiDurableHarness(): WorkerHarness {
+  // Deterministic stub model (faux provider) is injected by the worker per request.
+  // Real-model behaviour is untested by this Step 16 test.
+
+  return {
+    foundation: "pi-durable",
+    async startConversation() {
+      // Pi worker uses the root conversation in the DO storage.
+      return "root";
+    },
+    async ask(_conversationId: string, question: string) {
+      const stubKind = stubForQuestion(question);
+      const data = await postJson<{ conversationId: string; text: string; toolCalls: ToolCallRecord[] }>(
+        "/ask",
+        { question, stubResponses: stubKind }
+      );
+      return { text: data.text, toolCalls: data.toolCalls ?? [] };
+    },
+    async startAsk(_conversationId: string, question: string) {
+      // Mid-run kill: worker uses a delayed stub response so the turn is in-progress
+      // (waiting on model) when killAndRestart() closes the harness.
+      const data = await postJson<{ conversationId: string; turnId: string; started: boolean }>(
+        "/start-ask",
+        { question, stubResponses: "mid_run_kill" as AskRequestStub }
+      );
+      if (!data.started) throw new Error("startAsk did not report started");
+      return { turnId: data.turnId };
+    },
+    async killAndRestart(_conversationId: string) {
+      // FOUNDATION-SPECIFIC (pi-durable): close the in-memory Harness while the
+      // turn is waiting on the delayed model response (mid-run). Pi Durable treats
+      // interrupted close/crash as pending work; reopen + resume() continues it.
+      // This is a process-stop interruption (not fake post-completion kill).
+      await postJson<{ killed: boolean }>("/kill-and-restart", {});
+    },
+    async resume(_conversationId: string) {
+      // After mid-run kill, tool call/result are already committed; only the final
+      // assistant answer is needed on resume (no duplicate tool call).
+      const data = await postJson<{ conversationId: string; text: string; toolCalls: ToolCallRecord[] }>(
+        "/resume",
+        { stubResponses: "resume_after_tool" as AskRequestStub }
+      );
+      return { text: data.text, toolCalls: data.toolCalls ?? [] };
+    },
+    async getHistory(_conversationId: string) {
+      const data = await getJson<{ messages: ConversationMessage[] }>("/history");
+      return data.messages ?? [];
+    },
+  };
+}
+
+function createSdkHarness(): WorkerHarness {
+  // Deterministic stub model (ScriptedModel) injected by worker per request.
+  // Real-model behaviour is untested by this Step 16 test.
+  const stub = getSdkStub();
+  return {
+    foundation: "openai-agents-sdk",
+    async startConversation() {
+      return "root";
+    },
+    async ask(_conversationId: string, question: string) {
+      const stubKind = stubForQuestion(question);
+      const data = await postJsonTo<{ conversationId: string; text: string; toolCalls: ToolCallRecord[] }>(
+        stub,
+        "/ask",
+        { question, stubResponses: stubKind }
+      );
+      return { text: data.text, toolCalls: data.toolCalls ?? [] };
+    },
+    async startAsk(_conversationId: string, question: string) {
+      const data = await postJsonTo<{ conversationId: string; turnId: string; started: boolean }>(
+        stub,
+        "/start-ask",
+        { question, stubResponses: "mid_run_kill" as AskRequestStub }
+      );
+      if (!data.started) throw new Error("startAsk did not report started");
+      return { turnId: data.turnId };
+    },
+    async killAndRestart(_conversationId: string) {
+      // FOUNDATION-SPECIFIC (openai-agents-sdk): abort the in-flight run (AbortController)
+      // while the model response is blocked mid-run. SDK has no durable run resume;
+      // the worker hand-builds resume by persisting tool call/result in DO SQL and
+      // replaying model input with those records (no tool re-execution).
+      await postJsonTo<{ killed: boolean }>(stub, "/kill-and-restart", {});
+    },
+    async resume(_conversationId: string) {
+      const data = await postJsonTo<{ conversationId: string; text: string; toolCalls: ToolCallRecord[] }>(
+        stub,
+        "/resume",
+        { stubResponses: "resume_after_tool" as AskRequestStub }
+      );
+      return { text: data.text, toolCalls: data.toolCalls ?? [] };
+    },
+    async getHistory(_conversationId: string) {
+      const data = await getJsonFrom<{ messages: ConversationMessage[] }>(stub, "/history");
+      return data.messages ?? [];
+    },
+  };
+}
+
 /**
  * Load a harness for the named foundation.
- *
- * This intentionally fails until foundation adapters are implemented (Step 16
- * instructions 4+). That keeps these as failure tests before any worker code.
  */
-export async function loadHarness(_foundation: FoundationName): Promise<WorkerHarness> {
-  throw new Error(
-    "Harness not implemented yet. Step 16 requires spec + failure tests before worker code."
-  );
+export async function loadHarness(foundation: FoundationName): Promise<WorkerHarness> {
+  if (foundation === "pi-durable") return createPiDurableHarness();
+  if (foundation === "openai-agents-sdk") return createSdkHarness();
+  throw new Error(`Harness not implemented yet for ${foundation}.`);
 }

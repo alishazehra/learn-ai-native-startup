@@ -1,0 +1,24 @@
+{
+  // TEST-ONLY workaround for @cloudflare/vitest-pool-workers.
+  // Primary config is cloudflare.config.ts (cf 1.0) — keep it primary.
+  // vitest-pool-workers currently requires wrangler-format config for bindings;
+  // this file exists only so local tests run.
+  "name": "ledger-desk-product",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "PI_MODEL_PROVIDER": "ollama",
+    "PI_MODEL_ID": "qwen2.5:3b",
+    "PI_MODEL_BASE_URL": "http://127.0.0.1:11434/v1"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "PI_WORKER", "class_name": "PiDurableWorker" },
+      { "name": "SDK_WORKER", "class_name": "SdkWorker" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PiDurableWorker", "SdkWorker"] }
+  ]
+}

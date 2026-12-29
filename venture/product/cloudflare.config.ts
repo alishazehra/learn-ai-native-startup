@@ -1,7 +1,7 @@
-import { defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 /**
- * Step 16 setup only (no worker code yet).
+ * Step 16 foundation comparison.
  *
  * Cloudflare CLI (cf 1.x) typed config API, per Cloudflare docs:
  * - https://developers.cloudflare.com/containers/configuration/wrangler/#minimal-configuration
@@ -10,9 +10,9 @@ import { defineConfig, exports } from "cf/config";
  * - https://developers.cloudflare.com/cf/wrangler/migrate/
  *   (shows defineConfig from "cf/config" and Durable Object lifecycle via
  *    exports.durableObject({ storage: "sqlite" }) instead of wrangler migrations)
+ *   (shows bindings.durableObject in worker.env example)
  *
  * Durable Objects are declared with exports.durableObject (required by Step 16).
- * No containers, no bindings guessed beyond what docs show. Worker code is added later.
  */
 export default defineConfig({
   worker: {
@@ -24,5 +24,18 @@ export default defineConfig({
       PiDurableWorker: exports.durableObject({ storage: "sqlite" }),
       SdkWorker: exports.durableObject({ storage: "sqlite" }),
     },
+    env: {
+      PI_WORKER: bindings.durableObject({
+        worker: "ledger-desk-product",
+        exportName: "PiDurableWorker",
+      }),
+      SDK_WORKER: bindings.durableObject({
+        worker: "ledger-desk-product",
+        exportName: "SdkWorker",
+      }),
+    },
   },
 });
+
+
+
