@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Desk - Month Close Prop</title>
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#1f6f5b; --brand2:#e8f5f1; --warn:#b45309; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+    .badge { display:inline-block; font-size:12px; color:var(--brand); background:var(--brand2); padding:6px 10px; border-radius:999px; font-weight:700; }
+    h1 { font-size:24px; margin:10px 0 6px; line-height:1.2; }
+    p { margin:8px 0; line-height:1.45; }
+    .muted { color:var(--muted); font-size:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    .progress { font-size:14px; color:var(--muted); margin-bottom:8px; }
+    .q { font-size:20px; font-weight:700; margin:6px 0 8px; line-height:1.3; }
+    .detail { background:#fafafa; border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; font-size:15px; }
+    .detail strong { display:inline-block; min-width:92px; }
+    .choices { display:grid; gap:10px; margin-top:14px; }
+    button.choice { width:100%; text-align:left; padding:14px 14px; font-size:16px; border-radius:12px; border:1px solid #cbd5e1; background:#fff; color:var(--text); cursor:pointer; }
+    button.choice:active { transform:scale(.99); }
+    button.primary { width:100%; padding:14px 16px; font-size:17px; font-weight:700; border:none; border-radius:12px; background:var(--brand); color:#fff; cursor:pointer; margin-top:14px; }
+    .small { font-size:13px; color:var(--muted); }
+    .row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:16px; }
+    .row:last-child { border-bottom:none; }
+    .total { font-weight:700; }
+    .ok { color:var(--brand); font-weight:700; }
+    .warn { color:var(--warn); font-weight:700; }
+    .pill { display:inline-block; padding:5px 10px; border-radius:999px; background:#fff7ed; color:var(--warn); font-size:13px; font-weight:700; }
+    .hidden { display:none; }
+    .footer-note { margin-top:18px; font-size:12px; color:var(--muted); text-align:center; }
+    .summary-item { padding:10px 0; border-bottom:1px solid var(--line); }
+    .summary-item:last-child { border-bottom:none; }
+    .answer { color:var(--brand); font-weight:700; margin-top:4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">Synthetic demo only</div>
+    <h1>Ledger Desk</h1>
+    <p class="muted">Month close check for a small shop (made-up data).</p>
+
+    <div id="intro" class="card">
+      <p><strong>You have 3 unclear items</strong> for March (sample month).</p>
+      <p>Tap the best answer for each one. This should take about 1 minute.</p>
+      <div class="detail">
+        <div><strong>Shop:</strong> Sample Retail Shop (synthetic)</div>
+        <div><strong>Month:</strong> March 2026</div>
+        <div><strong>Records:</strong> Sales, expenses, bank lines, customer credit notes</div>
+      </div>
+      <button class="primary" id="startBtn">Start</button>
+      <p class="small">No sign-in. No real data. This is only a prop.</p>
+    </div>
+
+    <div id="questionCard" class="card hidden">
+      <div class="progress" id="progress"></div>
+      <div class="q" id="questionText"></div>
+      <div class="detail" id="detailBox"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div id="summaryCard" class="card hidden">
+      <div class="badge">Month close summary</div>
+      <h2 style="margin:10px 0 6px; font-size:22px;">March 2026 (sample)</h2>
+      <p class="muted">Based on your answers. Ready for accountant review.</p>
+
+      <div class="card" style="padding:12px; margin:12px 0; background:#fcfefd;">
+        <div class="row"><span>Total sales</span><span class="total">Rs 185,000</span></div>
+        <div class="row"><span>Total expenses</span><span class="total">Rs 142,300</span></div>
+        <div class="row"><span>Customer credit balance (still due)</span><span class="total">Rs 9,500</span></div>
+        <div class="row"><span>Bank matched</span><span class="ok">Yes (after your answers)</span></div>
+        <div class="row"><span>Status</span><span class="ok">Ready for accountant review</span></div>
+      </div>
+
+      <p><strong>Your answers</strong></p>
+      <div id="answersList"></div>
+
+      <p class="small" style="margin-top:14px;">Next step in real service: accountant reviews before delivery. This demo does not save data.</p>
+      <button class="primary" id="restartBtn">Start again</button>
+    </div>
+
+    <div class="footer-note">Ledger Desk prop | Synthetic data only | No real records</div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        text: "This bank payment has no receipt. What is it?",
+        detail: [
+          ["Date", "March 12, 2026"],
+          ["Bank line", "Cash withdrawal / transfer"],
+          ["Amount", "Rs 12,500"],
+          ["Receipt", "No receipt found"]
+        ],
+        choices: [
+          "Supplier payment (paid to supplier)",
+          "Owner personal expense",
+          "Keep pending (ask me later)"
+        ]
+      },
+      {
+        id: 2,
+        text: "This customer credit payment name is unclear. Who paid it?",
+        detail: [
+          ["Date", "March 18, 2026"],
+          ["Amount received", "Rs 3,000"],
+          ["Note", "Name unclear in credit record"],
+          ["Match", "Could match 2 customers"]
+        ],
+        choices: [
+          "Customer A (regular customer)",
+          "Customer B (regular customer)",
+          "Keep pending (I will confirm)"
+        ]
+      },
+      {
+        id: 3,
+        text: "This cash expense has no bill. What should we do?",
+        detail: [
+          ["Date", "March 24, 2026"],
+          ["Amount", "Rs 800"],
+          ["Type", "Cash expense"],
+          ["Bill", "No bill found"]
+        ],
+        choices: [
+          "Shop expense (accepted)",
+          "Owner personal expense",
+          "Keep pending (no guessed entry)"
+        ]
+      }
+    ];
+
+    let index = 0;
+    const answers = [];
+
+    const intro = document.getElementById('intro');
+    const questionCard = document.getElementById('questionCard');
+    const summaryCard = document.getElementById('summaryCard');
+    const progress = document.getElementById('progress');
+    const questionText = document.getElementById('questionText');
+    const detailBox = document.getElementById('detailBox');
+    const choicesEl = document.getElementById('choices');
+    const answersList = document.getElementById('answersList');
+
+    function renderQuestion() {
+      const q = questions[index];
+      progress.textContent = `Question ${index + 1} of ${questions.length}`;
+      questionText.textContent = q.text;
+      detailBox.innerHTML = q.detail.map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('');
+      choicesEl.innerHTML = '';
+      q.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.type = 'button';
+        btn.textContent = choice;
+        btn.onclick = () => selectAnswer(choice);
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(choice) {
+      answers.push({ question: questions[index].text, choice });
+      index += 1;
+      if (index < questions.length) {
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      questionCard.classList.add('hidden');
+      summaryCard.classList.remove('hidden');
+      answersList.innerHTML = answers.map((a, i) => `
+        <div class="summary-item">
+          <div><strong>${i + 1}.</strong> ${a.question}</div>
+          <div class="answer">Answer: ${a.choice}</div>
+        </div>
+      `).join('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function start() {
+      index = 0;
+      answers.length = 0;
+      intro.classList.add('hidden');
+      summaryCard.classList.add('hidden');
+      questionCard.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('startBtn').addEventListener('click', start);
+    document.getElementById('restartBtn').addEventListener('click', start);
+  </script>
+</body>
+</html>
