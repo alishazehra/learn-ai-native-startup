@@ -1,5 +1,7 @@
 ﻿# Vertical decision
 
+**Status:** Final (Step 15 Idea Gate, 2026-12-29). Decision: start as service first (manual + AI help) to validate cost and demand before MVP build.
+
 ## 1. Body of work
 
 Keeping monthly books for independent retailers with 1 to 3 shops, and closing the books by the 5th working day of each month.
@@ -47,9 +49,10 @@ Sell finished work, not software.
 
 ## 5. PPP entry route
 
-**Entry route: native first.**
+**Entry route: native first.** (Checked against Step 12 interviews, 2026-12-29.)
 
 - Piggyback first? No. These shops use register, Excel, and WhatsApp. There is no API or marketplace to piggyback on.
+- Interview check (INT-01-INT-06): systems buyers run include paper registers/diaries, receipts/files/bags/cartons, Excel sheets, billing/POS software, WhatsApp, bank messages/SMS, and outside part-time bookkeeper/accountant help. No marketplace or API buying path was observed.
 - Fragmentation: high. Each shop keeps records in its own mix of paper, Excel, and WhatsApp messages.
 - AI applicability: high. Bank lines repeat monthly, so the worker can suggest categories and prepare the close.
 - Decision: enter native first (direct WhatsApp/workflow). No piggyback layer for now.
