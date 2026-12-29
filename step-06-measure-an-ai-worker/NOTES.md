@@ -1,4 +1,4 @@
-Defence 1: [video link to be added by me]
+Defense Video Link 1: [https://youtu.be/vZYw23W0QyQ?feature=shared] (unlisted video)
 
 Done when: golden/cases.jsonl has 20 made-up bank lines (15 common, 3 awkward, 2 costly to get wrong, 5 held out) with expected categories set by me; Promptfoo runs my tiny worker on both models, category checked in code and reason judged by rubric; eval-report.md shows score, failures, held-out score separately, and cost per case and per job; NOTES.md says which model I choose and why; defence 1 recorded and linked at the top.
 
