@@ -1,0 +1,34 @@
+﻿Step 19 - MonthlyClose Workflow (REAL Cloudflare WorkflowEntrypoint) local wrangler dev proof
+Date: 2026-12-31 (local wrangler dev, no deploy, no paid API)
+Company: company-s19-wfproof (made-up, seeded on Neon dev; labeled step19-proof; cleaned after)
+Month: 2026-12
+Logical stable ID: company:company-s19-wfproof:close:2026-12
+Workflow instance ID (engine-safe mapping): company_company-s19-wfproof_close_2026-12
+
+Local wrangler dev: binding env.MONTHLY_CLOSE_WORKFLOW (MonthlyCloseWorkflow) Workflow local (wrangler 4.72.0)
+
+1) Start (stable logical ID):
+   POST /step19/close?companyId=company-s19-wfproof&month=2026-12
+   -> 200 {"ok":true,"runId":"company:company-s19-wfproof:close:2026-12","workflowInstanceId":"company_company-s19-wfproof_close_2026-12","status":{"status":"running","__LOCAL_DEV_STEP_OUTPUTS":[{"ok":true,"runId":"company:company-s19-wfproof:close:2026-12","step":"reconcile"}],"output":null},"started":true}
+
+2) Start same ID again (no duplicate / same instance, step outputs preserved):
+   POST /step19/close?companyId=company-s19-wfproof&month=2026-12
+   -> 200 status.running, same workflowInstanceId, step outputs preserved (reconcile + post_matches + collect_exceptions) => same instance, no duplicate run.
+
+3) Step outputs before events (DSOR door post_matches executed):
+   reconcile -> {"ok":true,"step":"reconcile"}
+   post_matches_via_dsor_door -> {"ok":true,"result":{"posted":true,"outcome":"posted"}} (via DSOR door)
+   collect_exceptions -> {"ok":true,"exceptions":[]}
+
+4) Owner event:
+   POST /step19/close/event?...&type=owner_answers
+   -> waitForEvent owner_answers received (approved:true)
+
+5) Accountant sign-off event:
+   POST /step19/close/event?...&type=accountant_signoff
+   -> waitForEvent accountant_signoff received (approved:true)
+
+6) Completed status/output:
+   {"status":"complete","__LOCAL_DEV_STEP_OUTPUTS":[{"ok":true,"runId":"company:company-s19-wfproof:close:2026-12","step":"reconcile"},{"ok":true,"result":{"posted":true,"outcome":"posted"}},{"ok":true,"exceptions":[]},{"approved":true},{"approved":true},{"ok":true,"report":{"kind":"monthly_close_report","companyId":"company-s19-wfproof","month":"2026-12"}}],"output":{"runId":"company:company-s19-wfproof:close:2026-12","status":"completed"}}
+
+DSOR door Neon dev rows (verified before cleanup): decisions=1 (post_entries, allowed, post_allowed), intents=1 (post_entries, committed), entries=0. Proof rows cleaned after.

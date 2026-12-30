@@ -16,15 +16,27 @@
     "bindings": [
       { "name": "PI_WORKER", "class_name": "PiDurableWorker" },
       { "name": "SDK_WORKER", "class_name": "SdkWorker" },
-      { "name": "STEP18_WORKER", "class_name": "Step18Worker" }
+      { "name": "STEP18_WORKER", "class_name": "Step18Worker" },
+      { "name": "COORDINATOR", "class_name": "CoordinatorDO" }
     ]
   },
+  "workflows": [
+    { "name": "monthly-close-workflow", "binding": "MONTHLY_CLOSE_WORKFLOW", "class_name": "MonthlyCloseWorkflow" }
+  ],
   "r2_buckets": [
     { "binding": "EVIDENCE", "bucket_name": "ledger-desk-evidence" }
   ],
+  "queues": {
+    "producers": [{ "binding": "OUTBOX_QUEUE", "queue": "ledger-desk-outbox" }],
+    "consumers": [{ "queue": "ledger-desk-outbox" }]
+  },
+  "triggers": {
+    "crons": ["0 2 1 * *"]
+  },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PiDurableWorker", "SdkWorker"] },
-    { "tag": "v2", "new_sqlite_classes": ["Step18Worker"] }
+    { "tag": "v2", "new_sqlite_classes": ["Step18Worker"] },
+    { "tag": "v3", "new_sqlite_classes": ["CoordinatorDO"] }
   ]
 }
 

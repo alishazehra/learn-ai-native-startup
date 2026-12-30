@@ -36,6 +36,15 @@ If asked to use a newer version, stop and ask me first. If upgrading Pi, do it o
 - Memory/context helps drafting only; memory decides nothing - avoids silent wrong actions.
 - Narrow slice (monthly close) over many half-features - delivers one paid outcome.
 
+## Step 19 mechanism map (founder decided, before build)
+- Monthly close = Cloudflare Workflow, stable ID `company:<id>:close:<yyyy-mm>` (start twice => same run once).
+- Conversation = worker Durable Object (one per conversation; Step 18).
+- Bank webhook = signed endpoint + outbox (same transaction as change) + accept-once consumer.
+- Month start = Cron per company starts the close Workflow (one company per run, stable ID).
+- Accountant wait = `waitForEvent` with timeout inside the Workflow (durable, no-cost wait).
+- Budget / lock / stop = coordinator Durable Object (per worker): budget, per-company+period lock, stop switch (stops new work; running step may finish).
+- Unclear categorize = worker model drafts suggestion only; unclear stays pending and is never posted as matched. Company/tenant always from verified context, never tool input.
+
 ## Dependencies to avoid
 - No new harness/framework without decision - Step 16 chose Pi Durable on local evidence.
 - No direct DB/vendor calls from tools - bypasses DSoR checks/audit/idempotency.

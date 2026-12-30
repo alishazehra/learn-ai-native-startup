@@ -3,12 +3,20 @@
 export { PiDurableWorker } from "./pi-worker";
 export { SdkWorker } from "./sdk-worker";
 export { Step18Worker } from "./step18-worker";
+export { MonthlyCloseWorkflow } from "./step19/monthly-close.workflow";
+export { CoordinatorDO } from "./step19/coordinator";
+import { handleOutboxBatch } from "./step19/queue-consumer";
+import { OutboxStore } from "./step19/webhook-outbox";
 
 type Env = {
   PI_WORKER: any;
   SDK_WORKER: any;
   STEP18_WORKER: any;
+  MONTHLY_CLOSE_WORKFLOW?: any;
+  COORDINATOR?: any;
 };
+
+const _outboxStore = new OutboxStore(); // local proof only; real deployment should persist handled IDs durably
 
 export default {
   async fetch(request: Request): Promise<Response> {
@@ -39,6 +47,59 @@ export default {
       headers.set("x-do-name", name);
       return stub.fetch(new Request(innerUrl.toString(), { method: request.method, headers, body: request.body }));
     }
+    if (url.pathname.startsWith("/step19/close")) {
+      const e = env as unknown as Env;
+      if (!e.MONTHLY_CLOSE_WORKFLOW) return Response.json({ ok: false, error: "MONTHLY_CLOSE_WORKFLOW binding missing" }, { status: 501 });
+      const companyId = url.searchParams.get("companyId") || "company-fixed-test";
+      const month = url.searchParams.get("month") || "2026-12";
+      const runId = `company:${companyId}:close:${month}`; // stable ID (logical)
+      const workflowInstanceId = runId.replace(/[^a-zA-Z0-9_-]/g, "_"); // workflow engine requires safe chars
+      if (url.pathname.endsWith("/status")) {
+        const instance = await e.MONTHLY_CLOSE_WORKFLOW.get(workflowInstanceId);
+        const status = await instance.status();
+        return Response.json({ ok: true, runId, workflowInstanceId, status });
+      }
+      if (url.pathname.endsWith("/event")) {
+        const type = url.searchParams.get("type") || "owner_answers";
+        const instance = await e.MONTHLY_CLOSE_WORKFLOW.get(workflowInstanceId);
+        await instance.sendEvent({ type, payload: { approved: true } });
+        const status = await instance.status();
+        return Response.json({ ok: true, runId, workflowInstanceId, sent: type, status });
+      }
+      // start (idempotent by stable ID via create/get semantics)
+      let instance;
+      let createError: string | undefined;
+      try {
+        instance = await e.MONTHLY_CLOSE_WORKFLOW.create({ id: workflowInstanceId, params: { companyId, month, callerToken: `token:${companyId}:u1:owner` } });
+      } catch (err: any) {
+        createError = String(err?.message ?? err);
+        try {
+          instance = await e.MONTHLY_CLOSE_WORKFLOW.get(workflowInstanceId);
+        } catch (getErr: any) {
+          return Response.json({ ok: false, runId, workflowInstanceId, createError, getError: String(getErr?.message ?? getErr) }, { status: 500 });
+        }
+      }
+      const status = await instance.status();
+      return Response.json({ ok: true, runId, workflowInstanceId, status, started: !createError, createError });
+    }
+    if (url.pathname.startsWith("/step19/coordinator")) {
+      const e = env as unknown as Env;
+      if (!e.COORDINATOR) return Response.json({ ok: false, error: "COORDINATOR binding missing" }, { status: 501 });
+      const name = url.searchParams.get("name") || "coordinator-default";
+      const id = e.COORDINATOR.idFromName(name);
+      const stub = e.COORDINATOR.get(id);
+      const innerUrl = new URL(request.url);
+      innerUrl.pathname = url.pathname.replace(/^\/step19\/coordinator/, "") || "/";
+      return stub.fetch(new Request(innerUrl.toString(), { method: request.method, headers: request.headers, body: request.body }));
+    }
     return new Response("Ledger Desk product worker (Step 16/18).", { status: 200 });
+  },
+
+  async queue(batch: any): Promise<void> {
+    // Reuses existing accept-once consumer. Ack only after handled; duplicate acked without re-handling.
+    // Local proof only: in-memory store (real deployment should persist handled IDs durably).
+    await handleOutboxBatch(batch, _outboxStore, async () => {
+      // real handler would start per-company workflow / apply side effect
+    });
   },
 };
