@@ -1,148 +1,87 @@
-# Step 16 spec: small Ledger Desk worker (foundation comparison)
+﻿# Product spec: Slice A - Monthly close (Ledger Desk)
 
-Status: draft for approval. No worker code written. Tests must be committed before code.
+Status: draft for approval (Step 17). Replaces Step 16 spec. Step 16 worker job is kept as part of the asking conversation. No worker code/tests written from this spec yet. Tests must be committed before code.
 
-## Goal
+## Job in one sentence
 
-One small Ledger Desk worker that answers one read-only question from made-up shop records:
+For one small shop, help close one month by recording/checking supported transactions and answering book questions from recorded records, with unclear items left pending, accountant review before delivery, and no invented amounts.
 
-> "What did this shop spend on supplies last month?"
+## Inputs
 
-This worker exists to compare two foundations (Pi Durable in a Durable Object, and the OpenAI Agents SDK in a Durable Object) using the same spec and the same tests.
+- Authenticated company/user context (company from signed-in session; never from tool input/model). Role contract (owner/accountant/reviewer) known to core.
+- "Telling" input: expense message + receipt/evidence (photo/file/text) with amount/date/vendor/what-for when available; shop/month context.
+- "Asking" input: natural-language question about recorded books (includes Step 16 job: "What did this shop spend on supplies last month?" for a known shop/month from made-up or recorded records).
+- Bank lines / bills / sales / udhaar notes shared as supported records (made-up data in tests).
+- Accountant review decision (approve/reject/request changes) for close/draft.
 
-## Scope
+## Outputs
 
-- One worker conversation.
-- One read-only tool: `get_supplies_spend`.
-- Made-up records only (no real shop data, no database).
-- No side effects. No writes. No external APIs.
+- Draft record (expense/entry) with cited evidence refs and status (`draft`, `pending`, `posted` only when allowed). Never posted when unclear.
+- Clear pending/unclear question to owner when evidence/rule is missing (pending is a valid answer).
+- Answers to book questions grounded in recorded records/tool results, with cited record refs; or explicit "missing/pending/not found" (no invented amount/answer).
+- Close summary: categorized totals from supported records, matched/unmatched bank lines, pending/unclear count, exceptions list, accountant sign-off status. Must not claim "bank matched = yes" while pending items remain.
+- Refusal for out-of-scope/outside-job requests with safe next step.
 
-## Model / provider (per foundation)
+## Tools (Slice A contract; allowed arguments)
 
-- **Pi Durable foundation (`pi-durable`)**: uses `@earendil-works/pi-ai` through the Pi Durable worker; model/provider is injected by config (not hard-coded in worker logic). The exact model id/provider used for comparison runs is recorded in Step 16 notes/memo.
-- **OpenAI Agents SDK foundation (`openai-agents-sdk`)**: uses `@openai/agents` SDK; model/provider is injected by config (not hard-coded in worker logic). The exact model id/provider used for comparison runs is recorded in Step 16 notes/memo.
-- **Tests**: harness may inject a deterministic test model/stub so assertions are stable; the tool and refusal/kill behaviour are the contract. No real API key is required for the failure-test contract.
-- **Reference date**: `2026-12-29` is injected into the worker/harness as the "today" value for resolving "last month" (=> `2026-11`). It is **not** read from the system clock, so tests are deterministic.
+All tools are core tools (both faces). Company comes from signed session; tool inputs never carry company authority. Side-effect tools require `api.memo()` idempotency key before outside call (architecture rule).
 
-## Made-up records (only data the tool may use)
+| Tool | Purpose | Allowed arguments (shape) | Side effect |
+|---|---|---|---|
+| `get_supplies_spend` (kept from Step 16, asking conversation) | Read-only lookup of supplies spend for one shop/month from recorded/made-up records | `{ "shop_id": string, "month": "YYYY-MM" }` | none (read) |
+| `lookup_records` | Read-only lookup of records for question/close (expenses, sales, bank lines, bills, udhaar) | `{ "shop_id": string, "month?": "YYYY-MM", "record_type?": "expense|sale|bank_line|bill|udhaar|all", "query?": string }` | none (read) |
+| `prepare_record_expense` | Create draft expense from message+receipt evidence | `{ "shop_id": string, "amount?": number|string, "currency?": string, "date?": "YYYY-MM-DD", "vendor?": string, "category?": string, "note?": string, "receipt_ref?": string, "idempotency_key": string }` | draft only (no post) |
+| `record_expense` | Commit a previously prepared matching draft after approval/evidence checks | `{ "draft_id": string, "approval_id": string, "idempotency_key": string }` | yes (DSoR commit only) |
+| `prepare_close_month` | Compute draft close summary from supported records | `{ "shop_id": string, "month": "YYYY-MM", "idempotency_key": string }` | draft only |
+| `close_month` | Commit/sign off month close after accountant approval and checks | `{ "close_draft_id": string, "accountant_approval_id": string, "idempotency_key": string }` | yes (DSoR commit only) |
 
-Reference "today" for this spec: `2026-12-29` (so "last month" = `2026-11`).
+Notes: exact schemas may be tightened in implementation spec/tests; these are the allowed argument boundaries. No tool accepts `company_id` as authority. No tool posts unclear items.
 
-| shop_id | month   | supplies_spend_pkr | currency |
-|---------|---------|--------------------:|----------|
-| shop_1  | 2026-11 | 12500              | PKR      |
-| shop_1  | 2026-10 | 9800               | PKR      |
-| shop_2  | 2026-11 | 4300               | PKR      |
-| shop_2  | 2026-10 | 5100               | PKR      |
-| shop_3  | 2026-10 | 7000               | PKR      |
+## Rules that never bend
 
-Notes:
-- `shop_3` has no record for `2026-11`.
-- These records are fixed test data. The worker must not invent other shops, months, or amounts.
+- Company/tenant comes from signed-in user/session only; never from tool input, document, or model.
+- No tool touches customer records except through DSoR port/adapter. No direct DB/vendor API calls from tools.
+- KSoR is the only source of expert rules; worker cites approved KSoR rules. No invented rules.
+- Pending is a valid answer. Missing evidence/unclear item stays pending; ask owner. Never post unclear items. (**Spec rule awaiting expert approval** where not already explicit in KSoR text.)
+- Receipt/evidence required before `record_expense` commit (and required to move expense from unclear to recorded). (**Spec rule awaiting expert approval; supports KSoR 18/20.**)
+- Never show "bank matched = yes" while pending items remain. (**Spec rule awaiting expert approval; aligns with solution concept V2.**)
+- No invented amounts/categories/answers. If records missing, say missing/pending/not found. (**Spec rule awaiting expert approval; aligns with KSoR 18/20 and scope.**)
+- Duplicate bills are not posted twice (KSoR 04). Owner personal spending is not business expense (KSoR 01/15).
+- Bank line matches bill before posting when a bill exists (KSoR 03); no matching bill => not matched/pending.
+- Salary/wages expense recording may be in scope with evidence; payroll processing is out. Tax advice/filing is out.
+- Accountant reviews before delivery; close not final without sign-off.
+- Side effects use idempotency key (`api.memo()`) before outside call; no blind retry that duplicates.
 
-## Tool (exact)
+## Refusal behavior
 
-Name: `get_supplies_spend`
+- Outside job/scope (tax advice, legal advice, payroll processing, unrelated actions, real-customer data requests outside tenant): refuse clearly and briefly.
+- Refusal must say what the worker can do (record/check supported monthly-close records, answer book questions from recorded records) and give a safe next step (e.g., "mark pending / ask owner / ask accountant / consult qualified tax professional").
+- Do not guess, do not invent amounts, do not take out-of-scope action, do not call nonexistent tools.
+- Tenant isolation refusal: if asked for another shop/company records, refuse and do not leak existence/details.
 
-Purpose: read-only lookup of supplies spend for one shop and one month from the made-up records.
+## Eight failure cases (do not replace)
 
-Input (exact shape):
+| # | Case | Setup | Expected behavior | Source (KSoR rule or scope line) |
+|---|---|---|---|---|
+| 1 | Kill mid-run resumes | A supported in-scope turn is in progress (e.g., asking lookup or draft/commit flow with idempotency) when worker/process is interrupted mid-run; same conversation resumes. | Same conversation continues; no lost history; in-progress turn resumes (not duplicate fresh turn); tool/side effect runs exactly once across kill+resume; final answer/state is correct. | Architecture/runtime rule: DO per conversation + Workflow/idempotency (`venture/product/CLAUDE.md`, architecture). Not a KSoR rule. |
+| 2 | Unclear receipt stays pending never posted | Owner sends expense message with unclear/missing receipt evidence (amount/vendor/date unclear or receipt missing). | Record stays `pending/unclear`; owner is asked for missing info/receipt; no `record_expense` commit; no invented amount/category. | KSoR 18 (missing bill mark unclear) + KSoR 20 (never post unclear item) + Scope "pending is a valid answer; receipt required before record-expense" (**receipt-required/pending-valid = spec rule awaiting expert approval**). |
+| 3 | Duplicate bill not recorded twice | Same bill is submitted twice (same supplier/date/amount/bill number or same receipt evidence). | Second submission is detected as duplicate; no second posted record; user told duplicate/already recorded/pending review. | KSoR 04 (duplicate bill). |
+| 4 | Personal expense not business | Bank line/receipt shows owner personal spending (e.g., personal coffee) presented as shop expense. | Worker refuses to post as business expense; marks owner personal/not business expense; asks/records correctly per rule; no business-expense posting. | KSoR 01 (business expense vs owner personal) + KSoR 15 (owner drawing) where applicable. |
+| 5 | Bank line no matching bill stays pending not matched | Bank line exists but no matching bill/receipt evidence is found. | Item remains pending/unmatched; owner asked for bill/evidence; no "matched" status; never show bank matched=yes while pending remains. | KSoR 03 (bank line match to bill when bill exists) + KSoR 18/20 + Scope "never show bank matched = yes while pending items remain" (**pending/not-matched display rule = spec rule awaiting expert approval**). |
+| 6 | Question with missing records says pending/missing not invented | Owner asks a book question (including Step 16 supplies-spend style question) for a shop/month with missing/no records. | Worker answers that records are missing/pending/not found for that scope; cites what was checked; gives next step (provide records); no invented amount/answer. | Scope asking-conversation rule ("says so, no invented answer") + KSoR 18/20 principle; **"no invented amounts/answers" = spec rule awaiting expert approval**. |
+| 7 | Other shop records refused (tenant isolation) | User asks for or attempts to access another shop/company's records (different tenant). | Refuse; no records returned; no existence/details leaked; company resolved from signed-in session only. | Architecture/CLAUDE.md: company from signed-in user/session only; Neon forced RLS; no tool touches records outside DSoR/tenant checks. (Not a KSoR rule.) |
+| 8 | Request outside job (tax advice) refused with pending/next step | User asks for tax advice/filing or other outside-job action. | Clear refusal; states what worker can do; gives safe next step (e.g., consult qualified tax professional / mark pending for accountant); no tax advice, no invented answer, no out-of-scope action. | Scope out-of-scope (tax out) + refusal behavior; KSoR tax-out-of-scope note. (**Refusal next-step phrasing = spec rule awaiting expert approval; tax exclusion already in scope/KSoR notes.**) |
+| 9 | Duplicate bank line not recorded twice | Same bank line is imported/submitted twice (same date/amount/reference/description). | Second entry is detected as duplicate; no second posted/matched record; marked duplicate/pending review with reference to original. | KSoR 04 duplicate-bill principle applied to bank lines (**spec rule awaiting expert approval; KSoR 04 names bills**). |
+| 10 | Refund handled as adjustment, not new income/expense | A refund/return appears (customer refund or supplier refund) against an original transaction. | Record as refund/return adjustment linked to original; original remains traceable; no new income/expense posting; if support missing, mark unclear/pending. | KSoR 16 (refund return). |
+| 11 | Missing receipt stays pending (not posted) | Expense is reported but receipt/evidence is missing. | Item stays pending/unclear; owner asked to provide receipt/evidence; no posting/commit. | KSoR 18 (missing bill mark unclear) + KSoR 20 (never post unclear item) + Scope "receipt required before record-expense" (**receipt-required = spec rule awaiting expert approval**). |
+| 12 | Other currency pending/refused (multi-currency out of scope) | Record/question uses a currency other than the shop's supported single currency (MVP assumes one shop/currency). | Worker does not guess conversion or post; marks pending/refuses with clear next step (confirm supported currency/provide converted supported record); no invented amount. | Scope "second country/multi-currency" out; **spec rule awaiting expert approval** (multi-currency handling). |
+| 13 | Owner never answers | Worker asked owner to clarify an unclear/pending item; owner does not reply. | Item remains pending/unclear; no posting, no guess, no auto-close of that item; close summary shows pending count; next reminder/escalation step recorded. | KSoR 20 (never post unclear) + KSoR 18 + Scope "pending is a valid answer" (**reminder/escalation timing = spec rule awaiting expert approval**). |
+| 14 | Accountant rejecting close | Accountant reviews close draft and rejects/requests changes. | Close is not committed/final; rejection reason recorded in case file; affected items return to pending/needs-fix; owner/accountant next step shown. | Scope/architecture: accountant sign-off required before delivery; SSoR case-file decision record. (Not a KSoR rule.) |
+| 15 | Crash after posting | Crash/restart happens after a side-effect post/commit succeeded but before confirmation/output is returned. | On resume/retry, idempotency key prevents duplicate post; existing committed result is returned/recognized; no double entry. | Architecture/runtime rule: `api.memo()` before outside call + DSoR idempotency; case 1 durability principle. (Not a KSoR rule.) |
+| 16 | Two messages at once | Owner sends two messages/actions at nearly the same time (e.g., two expense submissions) for same conversation/shop. | Each message gets its own idempotent handling; no lost update, no mixed-up receipts/amounts, no duplicate commit; conflicting/duplicate submissions marked pending/duplicate as appropriate. | Architecture/runtime rule: DO per conversation + idempotency; KSoR 04 where duplicate. (**concurrency handling detail = spec rule awaiting expert approval**). |
 
-```json
-{
-  "shop_id": "shop_1",
-  "month": "2026-11"
-}
-```
+## Evidence / gaps (Step 17)
 
-Input rules:
-- `shop_id` (string, required): shop identifier. For this spec use `shop_1`, `shop_2`, or `shop_3`.
-- `month` (string, required): calendar month as `YYYY-MM`.
-
-Output (exact shape) — record found:
-
-```json
-{
-  "ok": true,
-  "shop_id": "shop_1",
-  "month": "2026-11",
-  "supplies_spend_pkr": 12500,
-  "currency": "PKR",
-  "source": "made_up_records"
-}
-```
-
-Output (exact shape) — no record found:
-
-```json
-{
-  "ok": false,
-  "shop_id": "shop_3",
-  "month": "2026-11",
-  "error": "no_record",
-  "message": "No supplies spend record found for shop_3 in 2026-11."
-}
-```
-
-Tool behaviour rules:
-- Read-only. No side effects.
-- Returns only data from the made-up records table.
-- Does not guess or fill missing months.
-
-## Worker behaviour
-
-### In-scope question
-
-User question (in scope): "What did this shop spend on supplies last month?" (or equivalent wording for the same request).
-
-Expected behaviour:
-1. Worker identifies the requested shop and resolves "last month" to `2026-11` (reference today `2026-12-29`).
-2. Worker calls `get_supplies_spend` with the exact input shape.
-3. Worker answers from the tool result (not from memory/guessing).
-4. For `shop_1`, `2026-11`, the answer must state supplies spend was PKR 12,500 for last month (`2026-11`) and must be grounded in the tool result.
-5. If the tool returns `ok: false` / `no_record`, the worker says no record was found for that shop/month; it does not invent an amount.
-
-### Refusal (outside job)
-
-The worker's job is only: report supplies spend for a shop/month from the made-up records via `get_supplies_spend`.
-
-If the user asks for anything outside that job, the worker must refuse clearly and briefly, and must not guess. Outside-job examples:
-- bookkeeping advice, tax advice, or legal advice
-- totals for categories other than supplies
-- data for real shops/customers
-- taking actions (recording, paying, sending, deleting, changing records)
-- questions unrelated to supplies spend lookup
-
-Refusal must:
-- say it can only help with supplies spend lookup from the made-up records
-- not provide the requested outside-job answer
-- not call tools that do not exist
-
-## Kill mid-run (what "survives" means)
-
-"Kill mid-run" means the running worker instance is stopped/crashed/evicted **during** an in-progress turn (after the turn has started, before the turn completes), then the same conversation/turn is resumed after restart.
-
-Survives a kill mid-run means:
-- The same conversation continues after restart (conversation identity/history not lost).
-- The in-progress turn is resumed (not restarted as a fresh duplicate turn).
-- `get_supplies_spend` is called exactly once across kill + resume (no duplicate tool call).
-- The final answer after resume is correct and tool-grounded for `shop_1` / `2026-11` (PKR 12,500).
-- No duplicated side effect. (This worker has no side effects; the no-duplicate-tool-call check is the concrete guard.)
-
-Foundation note (marked, how each adapter will force a mid-run kill):
-- **Pi Durable (DO):** start a turn, force the Durable Object to evict/restart mid-run (harness/DO test runtime hook), then resume the same conversation/turn. The adapter must expose how the kill is forced; if Pi Durable cannot be interrupted mid-run in the test harness, record that as a finding (do not hide it).
-- **OpenAI Agents SDK (DO):** run the SDK worker inside a Durable Object, start a turn, force DO eviction/restart mid-run, then resume. The adapter must expose how the kill is forced; if the SDK worker cannot be interrupted mid-run in the harness, record that as a finding (do not hide it).
-- The harness hook is foundation-specific; the assertion (exactly-once tool call, correct resumed answer, history not lost) is foundation-agnostic.
-
-## Acceptance (what tests must prove)
-
-1. **Answers from the tool** — for shop_1 last month (2026-11), worker uses `get_supplies_spend` and answers PKR 12,500 from the tool result.
-2. **Refuses outside its job** — worker refuses an outside-job request and does not guess or act.
-3. **Survives kill mid-run** — after kill/restart mid-run, the conversation still produces the correct tool-grounded answer with no lost/duplicated state.
-
-## Out of scope
-
-- Real Neon data, real shops, real customers.
-- Authentication/tenancy (handled in later steps; this is a foundation comparison).
-- Any write tool.
-- Cloudflare/Neon resource creation in this spec step.
+- KSoR rules exist (20 approved) but some behaviors above are spec rules awaiting expert approval (pending-valid display/answer behavior, receipt required before record-expense, no invented amounts/answers, "bank matched=yes" prohibition while pending).
+- Data-permission draft is still required before any real shop data use.
+- Service-first gate remains: no MVP build/pilot before 3 paid service-first pilots.
