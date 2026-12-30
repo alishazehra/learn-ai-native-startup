@@ -26,14 +26,21 @@ For one small shop, help close one month by recording/checking supported transac
 
 All tools are core tools (both faces). Company comes from signed session; tool inputs never carry company authority. Side-effect tools require `api.memo()` idempotency key before outside call (architecture rule).
 
+**Tool name decision (Step 18, founder):** `list_transactions`, `suggest_category`, `ask_owner`, `post_entries`, `request_approval`, `record_expense`. `get_supplies_spend` is kept as an asking-lookup tool (Step 16 compatibility / asking conversation).
+
+**Mapping (old spec name -> Step 18 name):** `lookup_records` -> `list_transactions` (read lookup/list). `prepare_record_expense`+old `record_expense` (draft/commit split) -> `record_expense` (conversation record) + `post_entries` (commit/post through DSoR) with approval gates. `prepare_close_month`/`close_month` remain close workflow operations behind `post_entries`/approval as needed.
+
 | Tool | Purpose | Allowed arguments (shape) | Side effect |
 |---|---|---|---|
-| `get_supplies_spend` (kept from Step 16, asking conversation) | Read-only lookup of supplies spend for one shop/month from recorded/made-up records | `{ "shop_id": string, "month": "YYYY-MM" }` | none (read) |
-| `lookup_records` | Read-only lookup of records for question/close (expenses, sales, bank lines, bills, udhaar) | `{ "shop_id": string, "month?": "YYYY-MM", "record_type?": "expense|sale|bank_line|bill|udhaar|all", "query?": string }` | none (read) |
-| `prepare_record_expense` | Create draft expense from message+receipt evidence | `{ "shop_id": string, "amount?": number|string, "currency?": string, "date?": "YYYY-MM-DD", "vendor?": string, "category?": string, "note?": string, "receipt_ref?": string, "idempotency_key": string }` | draft only (no post) |
-| `record_expense` | Commit a previously prepared matching draft after approval/evidence checks | `{ "draft_id": string, "approval_id": string, "idempotency_key": string }` | yes (DSoR commit only) |
-| `prepare_close_month` | Compute draft close summary from supported records | `{ "shop_id": string, "month": "YYYY-MM", "idempotency_key": string }` | draft only |
-| `close_month` | Commit/sign off month close after accountant approval and checks | `{ "close_draft_id": string, "accountant_approval_id": string, "idempotency_key": string }` | yes (DSoR commit only) |
+| `get_supplies_spend` (kept, asking lookup) | Read-only lookup of supplies spend for one shop/month from recorded/made-up records | `{ "shop_id": string, "month": "YYYY-MM" }` | none (read) |
+| `list_transactions` | Read-only list/lookup of transactions/records for question/close (expenses, sales, bank lines, bills, udhaar) | `{ "shop_id": string, "month?": "YYYY-MM", "record_type?": "expense|sale|bank_line|bill|udhaar|all", "query?": string }` | none (read) |
+| `suggest_category` | Suggest category from approved KSoR rules/evidence; no posting | `{ "entry_text": string, "receipt_ref?": string, "amount?": number|string, "currency?": string }` | none (read/suggest) |
+| `ask_owner` | Ask owner for missing/unclear info; record pending question | `{ "question": string, "matter_id?": string, "shop_id": string, "context_ref?": string }` | draft/pending record only |
+| `record_expense` | Record expense from message + receipt evidence (creates draft/pending record; unreadable/missing receipt => pending + ask owner) | `{ "shop_id": string, "message_text": string, "receipt_ref?": string, "amount?": number|string, "currency?": string, "date?": "YYYY-MM-DD", "idempotency_key": string }` | draft/pending only (no post) |
+| `post_entries` | Commit/post approved entries through DSoR only | `{ "entry_ids": string[], "approval_id?": string, "idempotency_key": string }` | yes (DSoR commit only) |
+| `request_approval` | Request reviewer approval via signed expiring link; wait with no code running | `{ "action": "post_entries"|"close_month", "entry_ids?": string[], "amount_pkr?": number, "reviewer_role": "accountant"|"owner", "expires_in_minutes": number, "idempotency_key": string }` | approval/request record only |
+
+**Approval rule (Step 18 decision, founder):** posting/commit amount above **Rs 25,000** requires reviewer approval before `post_entries` commit.
 
 Notes: exact schemas may be tightened in implementation spec/tests; these are the allowed argument boundaries. No tool accepts `company_id` as authority. No tool posts unclear items.
 

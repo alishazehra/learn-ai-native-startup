@@ -46,7 +46,7 @@ const getSuppliesSpendTool = defineTool({
     additionalProperties: false,
   } as const,
   replay: "safe",
-  execute: async (args) => {
+  execute: async (args: any) => {
     const input = args as { shop_id: string; month: string };
     const result = getSuppliesSpend(input.shop_id, input.month);
     return {
@@ -97,7 +97,7 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function stubResponses(kind: AskRequest["stubResponses"]): FauxResponseStep[] {
+function stubResponses(kind: AskRequest["stubResponses"]) {
   if (kind === "supplies_shop_1_last_month") {
     return [
       fauxAssistantMessage([fauxToolCall(TOOL_NAME, { shop_id: "shop_1", month: REFERENCE_LAST_MONTH })], {
@@ -437,3 +437,5 @@ export class PiDurableWorker extends DurableObject<Env> {
     }
   }
 }
+
+

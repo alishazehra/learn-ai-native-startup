@@ -1,6 +1,6 @@
-{
+﻿{
   // TEST-ONLY workaround for @cloudflare/vitest-pool-workers.
-  // Primary config is cloudflare.config.ts (cf 1.0) — keep it primary.
+  // Primary config is cloudflare.config.ts (cf 1.0) â€” keep it primary.
   // vitest-pool-workers currently requires wrangler-format config for bindings;
   // this file exists only so local tests run.
   "name": "ledger-desk-product",
@@ -15,10 +15,17 @@
   "durable_objects": {
     "bindings": [
       { "name": "PI_WORKER", "class_name": "PiDurableWorker" },
-      { "name": "SDK_WORKER", "class_name": "SdkWorker" }
+      { "name": "SDK_WORKER", "class_name": "SdkWorker" },
+      { "name": "STEP18_WORKER", "class_name": "Step18Worker" }
     ]
   },
+  "r2_buckets": [
+    { "binding": "EVIDENCE", "bucket_name": "ledger-desk-evidence" }
+  ],
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["PiDurableWorker", "SdkWorker"] }
+    { "tag": "v1", "new_sqlite_classes": ["PiDurableWorker", "SdkWorker"] },
+    { "tag": "v2", "new_sqlite_classes": ["Step18Worker"] }
   ]
 }
+
+

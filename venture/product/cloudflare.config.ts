@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports } from "cf/config";
+﻿import { bindings, defineConfig, exports } from "cf/config";
 
 /**
  * Step 16 foundation comparison.
@@ -36,6 +36,7 @@ export default defineConfig({
     },
   },
 });
+
 
 
 

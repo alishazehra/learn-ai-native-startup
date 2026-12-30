@@ -24,7 +24,7 @@ Notes:
 
 | Input | Value | Label |
 | --- | ---: | --- |
-| Runtime cost per job | Rs 100 | guessed |
+| Runtime cost per job | Rs 100 | guessed Rs (not measured in Rs). Wall time/DB rows/DO requests measured in Step 18 door-direct run (2026-12-30, Neon dev, 50 jobs): see `venture/product/docs/cost-report.md` |
 | Review minutes per shop per month | 60 minutes | guessed (planning estimate, not verified) |
 | Reviewer hourly cost | Rs 1,500/hour | guessed (assumed cost, not verified market data) |
 
@@ -36,7 +36,7 @@ Notes:
 
 ## Model pricing
 
-- qwen2.5:3b local Ollama: Rs 0 per token (measured local; Step 6 actual cost $0.000000). Date read 2026-12-29.
+- qwen2.5:3b local Ollama: Rs 0 per token (**estimate** for this model; Step 6 local run observed $0.000000 but model cost treated as estimate per Step 18 instruction). Date read 2026-12-29.
 
 ## Tests (3)
 

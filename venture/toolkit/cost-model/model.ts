@@ -20,7 +20,7 @@ export type CostInputs = {
   runtimeCostRsPerJob: number; // guessed
   reviewMinutesPerJob: number; // guessed planning estimate
   reviewerHourlyCostRs: number; // guessed assumed cost
-  modelCostRsPerToken: number; // measured local: Rs 0
+  modelCostRsPerToken: number; // estimate (local observed $0 in Step 6; treated as estimate per Step 18 instruction)
   pricePerJobRs: number; // proposed/quoted anchor
   labels: {
     priceDateRead: string;
