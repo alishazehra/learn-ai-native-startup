@@ -41,14 +41,13 @@
 - Make suspicious company selectors (query/body/header/name) fail closed from the first draft and add “natural language other-company name” to the initial WhatsApp guard/tests.
 - Design WhatsApp routing-table RLS/lookup (security-definer) up front so durable lookup does not need permissive policies.
 
-## Honest gaps (remaining)
 
-- No real Meta WhatsApp test number / live send + download (only injected/stubbed).
-- No R2 media binary storage yet (media id/type + `media_pending` flag only).
-- No real email delivery (invitation local capture only).
-- Routing-table RLS permissive for pre-tenant lookup (company_id stored; `tenant_expenses` writes remain tenant-scoped via `set_config`+RLS) — needs tighter design (e.g. security-definer lookup) before production.
-- `pg` Pool per request (node_compat/dev path), not production-hardened.
-- WhatsApp business verification not started.
+- real Meta WhatsApp test number / live sent + download 
+- R2 media binary storage yet (media id/type + `media_pending` flag only).
+- real email delivery (invitation local capture only).
+- Routing-table RLS permissive for pre-tenant lookup (company_id stored; `tenant_expenses` writes remain tenant-scoped via `set_config`+RLS) — needs tighter design (e.g. security-definer lookup) before production done.
+  `pg` Pool per request (node_compat/dev path), not production-hardened.
+
 
 ## Reflection
 
