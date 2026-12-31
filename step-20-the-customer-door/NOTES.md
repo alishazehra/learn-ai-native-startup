@@ -23,6 +23,7 @@
 ## Practice
 
 - 9/10. Missed Q3 (viewer approval) — role contract (35.5).
+- 1C 2D 3C 4AB 5C 6A 7D 8C 9B 10D
 
 ## Dr. Gilsdorf grades (with evidence)
 
