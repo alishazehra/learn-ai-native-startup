@@ -32,7 +32,7 @@ Owner apne Claude mein pooche 'October close mein kya baaki hai?' to sirf usi ki
 - I would add a small automated staging smoke script (discovery + 401 challenge + OAuth e2e) earlier to catch config/CORS/well-known gaps faster.
 
 ## Practice answers
-
+Practice score: 10/10 (11/11 questions correct). Misses: none. Domains of misses: none.
 1-C | 2-B | 3-A | 4-D | 5-C | 6-A,B | 7-D | 8-B | 9-A | 10-D | 11-A
 
 What I learned: Every MCP client does OAuth discovery differently, and models read tool text, so full detail must be in the text, not only structured data.
