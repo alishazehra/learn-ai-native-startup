@@ -7,6 +7,8 @@ export { MonthlyCloseWorkflow } from "./step19/monthly-close.workflow";
 export { CoordinatorDO } from "./step19/coordinator";
 import { handleOutboxBatch } from "./step19/queue-consumer";
 import { OutboxStore } from "./step19/webhook-outbox";
+import { handleMountedTenantRoutes } from "./tenant/worker-api";
+import { handleWhatsAppRoute } from "./channels/whatsapp-worker";
 
 type Env = {
   PI_WORKER: any;
@@ -21,6 +23,16 @@ const _outboxStore = new OutboxStore(); // local proof only; real deployment sho
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    // Step 20: WhatsApp webhook (GET verify + POST signed). Secrets from env only.
+    if (url.pathname === "/channels/whatsapp") {
+      const wa = await handleWhatsAppRoute(request, env as unknown as Env);
+      if (wa) return wa;
+    }
+    // Step 20: auth + tenant-guarded API (mounted in Worker). No route takes company ID.
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/approvals/")) {
+      const tenantRes = await handleMountedTenantRoutes(request, env as unknown as Env);
+      if (tenantRes) return tenantRes;
+    }
     if (url.pathname.startsWith("/pi/")) {
       const id = (env as unknown as Env).PI_WORKER.idFromName("ledger-desk-pi");
       const stub = (env as unknown as Env).PI_WORKER.get(id);

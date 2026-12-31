@@ -1,7 +1,19 @@
 # Copy to .dev.vars (git-ignored). Never commit real keys.
 # Neon dev branch connection string (ask before creating Neon resource)
 DATABASE_URL=
+DATABASE_URL_OWNER=
+
+# Better Auth (Step 20) - set real values in .dev.vars only
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:8787
 
 # Model/provider keys (only when needed; local Ollama needs no key)
 # OPENAI_API_KEY=
 # ANTHROPIC_API_KEY=
+
+# WhatsApp Cloud API (Step 20) - secrets in .dev.vars only
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
