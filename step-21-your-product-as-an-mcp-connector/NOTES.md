@@ -35,6 +35,7 @@ Owner apne Claude mein pooche 'October close mein kya baaki hai?' to sirf usi ki
 Practice score: 10/10 (11/11 questions correct). Misses: none. Domains of misses: none.
 1-C | 2-B | 3-A | 4-D | 5-C | 6-A,B | 7-D | 8-B | 9-A | 10-D | 11-A
 
+## Reflection
 What I learned: Every MCP client does OAuth discovery differently, and models read tool text, so full detail must be in the text, not only structured data.
 What was hard and how I got past it: ChatGPT would not connect while Claude worked; the root well-known endpoint was 404, fixing that and redeploying solved it.
 What I will learn next on my own: How to test a connector properly in MCP Inspector and write stronger tenant isolation tests.
