@@ -21,11 +21,95 @@ export async function handleMountedTenantRoutes(req: Request, env: any): Promise
   const url = new URL(req.url);
   const path = url.pathname;
 
+  const localProofEnabled = env.MCP_LOCAL_DEV_PROOF === "1" || env.MCP_LOCAL_DEV_PROOF === "true";
+  const missingCoreConfig = !env.DATABASE_URL || !env.BETTER_AUTH_SECRET;
+  if (missingCoreConfig && !localProofEnabled && (path.startsWith("/.well-known/") || path.startsWith("/oauth2/") || path.startsWith("/api/auth"))) {
+    return json({ error: "service_unavailable", message: "Auth/discovery is not configured. Missing required server configuration." }, 503);
+  }
+
   const auth = authFromEnv(env);
 
-  // Better Auth handler
-  if (path.startsWith("/api/auth")) {
-    return auth.handler(req);
+  // Better Auth handler (+ MCP/OAuth discovery endpoints served by Better Auth plugins)
+  if (path.startsWith("/api/auth") || path.startsWith("/.well-known/") || path.startsWith("/oauth2/")) {
+    const res = await auth.handler(req);
+    // Some MCP/OAuth clients probe root well-known paths; Better Auth serves issuer-path forms.
+    if (res.status === 404 && (path === "/.well-known/oauth-authorization-server" || path === "/.well-known/openid-configuration")) {
+      const suffix = path === "/.well-known/oauth-authorization-server" ? "/.well-known/oauth-authorization-server" : "/.well-known/openid-configuration";
+      // Try issuer-path insertion form: /.well-known/<type>/api/auth
+      const retry = await auth.handler(new Request(new URL(`${suffix}/api/auth${url.search}`, url.origin), req));
+      if (retry.status !== 404) return retry;
+      // Try issuer-prefixed form: /api/auth/.well-known/<type>
+      return auth.handler(new Request(new URL(`/api/auth${suffix}${url.search}`, url.origin), req));
+    }
+    return res;
+  }
+
+  // Minimal sign-in page for OAuth authorize flow (no styling scope creep).
+  if (path === "/sign-in" && req.method === "GET") {
+    const oauthQuery = url.search.slice(1);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Sign in</title></head>
+<body>
+  <h1>Sign in</h1>
+  <p>Ledger Desk local sign-in (dev).</p>
+  <form id="f">
+    <label>Email <input id="email" type="email" required></label><br>
+    <label>Password <input id="password" type="password" required></label><br>
+    <button type="submit">Sign in</button>
+  </form>
+  <pre id="err" style="color:red"></pre>
+  <script>
+    const oauthQuery = ${JSON.stringify(oauthQuery)};
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/auth/sign-in/email', { method:'POST', headers:{'content-type':'application/json'}, credentials:'include', body: JSON.stringify({email,password}) });
+      const data = await res.json().catch(()=> ({}));
+      if (!res.ok) { document.getElementById('err').textContent = JSON.stringify(data); return; }
+      // Resume OAuth authorize with original signed query params.
+      const dest = '/api/auth/oauth2/authorize' + (oauthQuery ? ('?' + oauthQuery) : '');
+      window.location.href = dest;
+    });
+  </script>
+</body></html>`;
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+
+  // Minimal consent page for OAuth provider flow.
+  if (path === "/consent" && req.method === "GET") {
+    const oauthQuery = url.search.slice(1);
+    const clientId = url.searchParams.get("client_id") || "";
+    const scope = url.searchParams.get("scope") || "";
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Consent</title></head>
+<body>
+  <h1>Authorize application</h1>
+  <p>Client: <code id="client"></code></p>
+  <p>Requested scopes: <code id="scope"></code></p>
+  <button id="allow">Allow</button>
+  <button id="deny">Deny</button>
+  <pre id="err" style="color:red"></pre>
+  <script>
+    const oauthQuery = ${JSON.stringify(oauthQuery)};
+    const clientId = ${JSON.stringify(clientId)};
+    const scope = ${JSON.stringify(scope)};
+    document.getElementById('client').textContent = clientId;
+    document.getElementById('scope').textContent = scope;
+    async function submit(accept) {
+      const res = await fetch('/api/auth/oauth2/consent', {
+        method:'POST', headers:{'content-type':'application/json'}, credentials:'include',
+        body: JSON.stringify({ accept, oauth_query: oauthQuery })
+      });
+      const data = await res.json().catch(()=> ({}));
+      if (!res.ok) { document.getElementById('err').textContent = JSON.stringify(data); return; }
+      if (data.url) { window.location.href = data.url; return; }
+      if (data.redirect && data.uri) { window.location.href = data.uri; return; }
+      document.getElementById('err').textContent = JSON.stringify(data);
+    }
+    document.getElementById('allow').onclick = () => submit(true);
+    document.getElementById('deny').onclick = () => submit(false);
+  </script>
+</body></html>`;
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 
   if (!path.startsWith("/api/v1/") && !path.startsWith("/approvals/")) return null;

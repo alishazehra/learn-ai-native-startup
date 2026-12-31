@@ -2,13 +2,16 @@
 import { recordExpenseDraftDoor } from "../dsor/door";
 import type { DoorDeps } from "../dsor/port";
 import { defineLedgerTool } from "./types";
+import { getStep21ToolDef } from "./step21";
+
+const canonical = getStep21ToolDef("record_expense");
 
 export function makeRecordExpenseTool(deps: DoorDeps, callerToken: string) {
   return defineLedgerTool({
-    name: "record_expense",
-    description: "Record expense from message+receipt through DSoR door. Draft/pending only; no post. Idempotency key memoized before side effect.",
+    name: canonical?.name ?? "record_expense",
+    description: canonical?.description ?? "Record expense from message+receipt through DSoR door. Draft/pending only; no post. Idempotency key memoized before side effect.",
     annotation: "draft",
-    rolesAllowed: ["owner", "accountant"],
+    rolesAllowed: ["owner", "reviewer"],
     tool: defineTool({
       name: "record_expense",
       description: "Record expense from message + receipt evidence through DSoR door. Creates draft/pending record; unreadable/missing receipt => pending. No posting.",

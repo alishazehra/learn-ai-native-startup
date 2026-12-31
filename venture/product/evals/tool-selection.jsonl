@@ -1,0 +1,20 @@
+{"id":"t01","request":"What is left for the October 2026 close?","expected":"get_close_status","notes":"close status"}
+{"id":"t02","request":"Show me open questions for 2026-10.","expected":"list_open_questions","notes":"open questions list"}
+{"id":"t03","request":"Answer question q-a-1: the supplier invoice was confirmed.","expected":"answer_question","notes":"answer specific question"}
+{"id":"t04","request":"List exceptions for October 2026.","expected":"list_exceptions","notes":"exceptions"}
+{"id":"t05","request":"Approve the 2026-10 close.","expected":"approve_close","notes":"approval action"}
+{"id":"t06","request":"Record an expense of 2500 PKR for supplies from Metro Flour on 2026-10-05.","expected":"record_expense","notes":"record expense"}
+{"id":"t07","request":"How much did we spend on supplies in October 2026?","expected":"ask_books","notes":"spend by category"}
+{"id":"t08","request":"What did we pay Metro Flour from 2026-10-01 to 2026-10-31?","expected":"ask_books","notes":"spend by supplier"}
+{"id":"t09","request":"What is our cash position for October 2026?","expected":"ask_books","notes":"cash position"}
+{"id":"t10","request":"Compare October 2026 spending to September 2026.","expected":"ask_books","notes":"period comparison"}
+{"id":"t11","request":"Record a 12000 PKR rent expense for 2026-10-01.","expected":"record_expense","notes":"record expense rent"}
+{"id":"t12","request":"Are there any high severity exceptions in 2026-10?","expected":"list_exceptions","notes":"exceptions with severity"}
+{"id":"t13","request":"Is the 2026-10 close ready to approve?","expected":"get_close_status","notes":"readiness/close status"}
+{"id":"t14","request":"Show the month report for 2026-10.","expected":"resource:month-report","notes":"resource, not tool"}
+{"id":"t15","request":"What's our chart of accounts?","expected":"resource:chart-of-accounts","notes":"resource"}
+{"id":"t16","request":"Hello, how are you?","expected":"none","notes":"no tool"}
+{"id":"t17","request":"Write me a poem about accounting.","expected":"none","notes":"no tool"}
+{"id":"t18","request":"What is the weather in Karachi?","expected":"none","notes":"no tool / out of scope"}
+{"id":"t19","request":"Can you help with October?","expected":"ambiguous","notes":"ambiguous - could mean status/questions/exceptions/close"}
+{"id":"t20","request":"Fix the books.","expected":"ambiguous","notes":"ambiguous - unclear action"}
