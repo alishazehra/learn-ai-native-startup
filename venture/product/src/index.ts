@@ -9,6 +9,8 @@ import { handleOutboxBatch } from "./step19/queue-consumer";
 import { OutboxStore } from "./step19/webhook-outbox";
 import { handleMountedTenantRoutes } from "./tenant/worker-api";
 import { handleWhatsAppRoute } from "./channels/whatsapp-worker";
+// Step 21 MCP connector is lazy-loaded so tests that import the worker entrypoint
+// don't require the optional MCP SDK peer dependency.
 
 type Env = {
   PI_WORKER: any;
@@ -21,15 +23,38 @@ type Env = {
 const _outboxStore = new OutboxStore(); // local proof only; real deployment should persist handled IDs durably
 
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, _env: unknown, ctx: any): Promise<Response> {
     const url = new URL(request.url);
+    // Step 21: MCP connector (stateless). Auth resolved per call; company/role from session.
+    if (url.pathname === "/mcp") {
+      const cors = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+        "access-control-allow-headers": "authorization,content-type,accept,mcp-protocol-version,mcp-session-id,last-event-id",
+        "access-control-expose-headers": "WWW-Authenticate,mcp-session-id",
+        "access-control-max-age": "86400",
+      };
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      const { handleMcpRequest } = await import("./mcp/connector");
+      const res = await handleMcpRequest(request, env as unknown as any, ctx);
+      const headers = new Headers(res.headers);
+      for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    }
     // Step 20: WhatsApp webhook (GET verify + POST signed). Secrets from env only.
     if (url.pathname === "/channels/whatsapp") {
       const wa = await handleWhatsAppRoute(request, env as unknown as Env);
       if (wa) return wa;
     }
-    // Step 20: auth + tenant-guarded API (mounted in Worker). No route takes company ID.
-    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/approvals/")) {
+    // Step 20/21: auth + tenant-guarded API + OAuth/MCP discovery metadata. No route takes company ID.
+    if (
+      url.pathname.startsWith("/api/") ||
+      url.pathname.startsWith("/approvals/") ||
+      url.pathname.startsWith("/.well-known/") ||
+      url.pathname.startsWith("/oauth2/") ||
+      url.pathname === "/sign-in" ||
+      url.pathname === "/consent"
+    ) {
       const tenantRes = await handleMountedTenantRoutes(request, env as unknown as Env);
       if (tenantRes) return tenantRes;
     }

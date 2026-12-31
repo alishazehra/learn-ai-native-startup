@@ -1,0 +1,22 @@
+name = "ledger-desk-staging"
+main = "src/index.ts"
+compatibility_date = "2026-12-29"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+BETTER_AUTH_URL = "https://ledger-desk-staging.alishazehra645.workers.dev"
+MCP_RESOURCE = "https://ledger-desk-staging.alishazehra645.workers.dev/mcp"
+# MCP_LOCAL_DEV_PROOF intentionally unset
+
+[[durable_objects.bindings]]
+name = "PI_WORKER"
+class_name = "PiDurableWorker"
+
+[[durable_objects.bindings]]
+name = "SDK_WORKER"
+class_name = "SdkWorker"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PiDurableWorker", "SdkWorker"]
