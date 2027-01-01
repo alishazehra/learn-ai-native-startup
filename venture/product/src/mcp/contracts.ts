@@ -12,7 +12,10 @@ export type ToolName =
   | "list_exceptions"
   | "approve_close"
   | "record_expense"
-  | "ask_books";
+  | "ask_books"
+  | "review_open_questions"
+  | "save_review_draft"
+  | "load_review_draft";
 
 export type ToolHint = { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
 
@@ -36,7 +39,33 @@ const amountPkr = z.string().regex(/^\d+(\.\d{1,2})?$/, "Use exact decimal strin
 const category = z.enum(["supplies", "rent", "utilities", "transport", "packaging", "salary_wages", "bank_charges", "other_business"]);
 const askQueryType = z.enum(["spend_by_category", "spend_by_supplier", "cash_position", "profit_period", "period_comparison"]);
 
+export const REVIEW_SCREEN_RESOURCE_URI = "ui://ledger-desk/review-open-questions.html";
+
 export const toolDefs: ToolDef[] = [
+  {
+    name: "review_open_questions",
+    title: "Review open questions",
+    description: "Show the month's open close questions for review in a screen (with text fallback). Returns the same items and actions as text. Use when owner asks what is needed for monthly close. Accept/correct/approve are separate checked tool calls.",
+    inputSchema: z.object({ month }).strict(),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    rolesAllowed: ["owner", "reviewer", "viewer"],
+  },
+  {
+    name: "save_review_draft",
+    title: "Save review draft",
+    description: "Save a half-finished close review draft for the signed-in person. Draft only; does not answer or approve anything. Stored per question id as exact text.",
+    inputSchema: z.object({ month, drafts: z.record(z.string(), z.string()).default({}) }).strict(),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    rolesAllowed: ["owner", "reviewer", "viewer"],
+  },
+  {
+    name: "load_review_draft",
+    title: "Load review draft",
+    description: "Load the signed-in person's saved close review draft. Read-only; returns per-question-id draft text exactly as saved.",
+    inputSchema: z.object({ month }).strict(),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    rolesAllowed: ["owner", "reviewer", "viewer"],
+  },
   {
     name: "get_close_status",
     title: "Get close status",
@@ -123,6 +152,7 @@ export function getToolDef(name: string): ToolDef | undefined {
 export const resources = [
   { uri: "ledger://company/chart-of-accounts", name: "Chart of accounts", description: "Company chart of accounts (tenant-scoped).", mimeType: "application/json" },
   { uriTemplate: "ledger://company/month-report/{month}", name: "Month report", description: "Company month report for YYYY-MM (tenant-scoped).", mimeType: "application/json" },
+  { uri: REVIEW_SCREEN_RESOURCE_URI, name: "Review open questions screen", description: "MCP App screen for monthly close question review (text fallback available).", mimeType: "text/html;profile=mcp-app" },
 ] as const;
 
 export const promptDef = {

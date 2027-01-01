@@ -17,6 +17,14 @@ class_name = "PiDurableWorker"
 name = "SDK_WORKER"
 class_name = "SdkWorker"
 
+[[durable_objects.bindings]]
+name = "REVIEW_DRAFT_DO"
+class_name = "ReviewDraftDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["PiDurableWorker", "SdkWorker"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ReviewDraftDO"]
