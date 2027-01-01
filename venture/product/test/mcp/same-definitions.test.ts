@@ -3,9 +3,12 @@ import { step21ToolDefs } from "../../src/tools/step21";
 import { toolDefs as mcpToolDefs } from "../../src/mcp/contracts";
 
 describe("Step 21 shared tool definitions (worker + MCP)", () => {
-  it("MCP uses the same 7 canonical tool definitions as src/tools/step21", () => {
+  it("MCP uses the same canonical tool definitions as src/tools/step21", () => {
     expect(mcpToolDefs.map((t) => t.name)).toEqual(step21ToolDefs.map((t) => t.name));
     expect(step21ToolDefs.map((t) => t.name)).toEqual([
+      "review_open_questions",
+      "save_review_draft",
+      "load_review_draft",
       "get_close_status",
       "list_open_questions",
       "answer_question",

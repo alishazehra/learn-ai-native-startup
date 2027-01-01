@@ -15,6 +15,7 @@ export default defineConfig({
     exports: {
       PiDurableWorker: exports.durableObject({ storage: "sqlite" }),
       SdkWorker: exports.durableObject({ storage: "sqlite" }),
+      ReviewDraftDO: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       PI_WORKER: bindings.durableObject({
@@ -24,6 +25,10 @@ export default defineConfig({
       SDK_WORKER: bindings.durableObject({
         worker: "ledger-desk-staging",
         exportName: "SdkWorker",
+      }),
+      REVIEW_DRAFT_DO: bindings.durableObject({
+        worker: "ledger-desk-staging",
+        exportName: "ReviewDraftDO",
       }),
       // Replace with actual staging workers.dev URL after deploy.
       BETTER_AUTH_URL: bindings.text("https://ledger-desk-staging.workers.dev"),

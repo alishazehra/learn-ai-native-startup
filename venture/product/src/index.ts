@@ -5,6 +5,7 @@ export { SdkWorker } from "./sdk-worker";
 export { Step18Worker } from "./step18-worker";
 export { MonthlyCloseWorkflow } from "./step19/monthly-close.workflow";
 export { CoordinatorDO } from "./step19/coordinator";
+export { ReviewDraftDO } from "./screens/review-draft-do";
 import { handleOutboxBatch } from "./step19/queue-consumer";
 import { OutboxStore } from "./step19/webhook-outbox";
 import { handleMountedTenantRoutes } from "./tenant/worker-api";

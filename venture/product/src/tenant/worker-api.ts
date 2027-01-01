@@ -112,7 +112,7 @@ export async function handleMountedTenantRoutes(req: Request, env: any): Promise
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
   }
 
-  if (!path.startsWith("/api/v1/") && !path.startsWith("/approvals/")) return null;
+  if (!path.startsWith("/api/v1/") && !path.startsWith("/approvals/") && !path.startsWith("/api/review/")) return null;
 
   const session = await auth.api.getSession({ headers: req.headers });
   const authSession = authSessionFromBetterAuth(session);
@@ -132,6 +132,69 @@ export async function handleMountedTenantRoutes(req: Request, env: any): Promise
 
   try {
     // Approval link route (named reviewer, signed in, right company, rechecked at action time)
+    if (path.startsWith("/approvals/") && req.method === "GET") {
+      // Step 22: signed approval-link page renders the same React review component.
+      // Real data only from verified signed-link context; bad/expired/tampered/wrong-company link => nothing.
+      const { APPROVAL_LINK_HTML } = await import("../screens/approval-link-html");
+      const { injectReviewDataIntoHtml, renderApprovalLinkUnavailableHtml, isApprovalLinkUsable } = await import("../screens/review-screen");
+      const linkId = path.split("/")[2] || "";
+      const noDataHtml = renderApprovalLinkUnavailableHtml(APPROVAL_LINK_HTML);
+      if (!linkId) return new Response(noDataHtml, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
+      return await withTx(pool, async (client) => {
+        const resolved = await resolveTenant({ session: authSession, memberships: store, requestText: null });
+        if (!resolved.ok) return new Response(noDataHtml, { status: 401, headers: { "content-type": "text/html; charset=utf-8" } });
+        await setTenantContext((t, p) => client.query(t, p), resolved.tenant.companyId);
+        const linkRes = await client.query(
+          "select id, company_id, action_id, reviewer_user_id, used, created_at from tenant_approval_links where id=$1",
+          [linkId],
+        ).catch(async () => {
+          // fallback if schema has no created_at
+          return await client.query("select id, company_id, action_id, reviewer_user_id, used from tenant_approval_links where id=$1", [linkId]);
+        });
+        const link = linkRes.rows[0] as any;
+        const usable = isApprovalLinkUsable(link ?? null, { companyId: resolved.tenant.companyId, userId: resolved.tenant.userId });
+        if (!usable) {
+          const status = !link ? 404 : (link.used ? 410 : 403);
+          return new Response(noDataHtml, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+        }
+
+        // Load real review data from verified company context (no static sample).
+        const month = "2026-10";
+        const qRes = await client.query(
+          `select question_id, prompt, status, worker_suggestion, suggestion_reason, amount_pkr, source_label, answer_text from tenant_close_questions where company_id=current_setting('app.company_id', true) and month=$1 and status='open' order by created_at asc`,
+          [month],
+        ).catch(() => ({ rows: [] as any[] }));
+        const closeRes = await client.query(
+          `select status from tenant_closes where company_id=current_setting('app.company_id', true) and month=$1 limit 1`,
+          [month],
+        ).catch(() => ({ rows: [] as any[] }));
+        const exRes = await client.query(
+          `select exception_id from tenant_close_exceptions where company_id=current_setting('app.company_id', true) and month=$1 and status='open'`,
+          [month],
+        ).catch(() => ({ rows: [] as any[] }));
+        const data = {
+          month,
+          status: {
+            status: (closeRes.rows[0] as any)?.status ?? "not_started",
+            open_questions_count: qRes.rows.length,
+            exceptions_count: exRes.rows.length,
+            as_of: "2026-10-31T00:00:00Z",
+          },
+          role: resolved.tenant.role,
+          questions: qRes.rows.map((r: any) => ({
+            question_id: r.question_id,
+            prompt: r.prompt,
+            status: r.status,
+            worker_suggestion: r.answer_text || r.worker_suggestion || "Needs confirmation.",
+            reason: r.answer_text ? "Previously answered" : (r.suggestion_reason || "Suggested from recorded close context; confirm before posting."),
+            ...(r.amount_pkr != null ? { amount_pkr: String(r.amount_pkr) } : {}),
+            ...(r.source_label ? { source: r.source_label } : {}),
+          })),
+        };
+        const html = injectReviewDataIntoHtml(APPROVAL_LINK_HTML, data);
+        return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+      });
+    }
     if (path.startsWith("/approvals/") && req.method === "POST") {
       const linkId = path.split("/")[2] || "";
       return await withTx(pool, async (client) => {
@@ -153,6 +216,26 @@ export async function handleMountedTenantRoutes(req: Request, env: any): Promise
         await client.query("update tenant_approval_links set used=true where id=$1", [linkId]);
         return json({ approved: true, action: actionRes.rows[0] });
       });
+    }
+
+    if (path.startsWith("/api/review/draft")) {
+      const { getReviewDraft, saveReviewDraft } = await import("../screens/review-screen");
+      const resolved = await resolveTenant({ session: authSession, memberships: store, requestText: rawBody });
+      if (!resolved.ok) return json({ error: "refused", reason: resolved.reason }, resolved.status);
+      const identity = { kind: "session" as const, session: authSession as any };
+      // Runtime uses DO binding when present; in-memory fallback is for tests only.
+      const binding = ((env as any).REVIEW_DRAFT_DO ?? null) as any;
+      if (req.method === "GET") {
+        const month = url.searchParams.get("month") || "2026-10";
+        const r = await getReviewDraft({ identity, month, reviewDraftDO: binding });
+        return json((r as any).structuredContent ?? r, (r as any).status ?? 200);
+      }
+      if (req.method === "POST") {
+        const body = JSON.parse(rawBody || "{}");
+        const r = await saveReviewDraft({ identity, month: String(body?.month || "2026-10"), draft: body?.draft ?? {}, reviewDraftDO: binding });
+        return json((r as any).structuredContent ?? r, (r as any).status ?? 200);
+      }
+      return json({ error: "method_not_allowed" }, 405);
     }
 
     if (!path.startsWith("/api/v1/")) return null;

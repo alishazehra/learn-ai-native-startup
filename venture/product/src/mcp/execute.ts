@@ -2,6 +2,7 @@ import { can, resolveTenant } from "../tenant/context";
 import type { AuthSession, Membership, MembershipStore, Role } from "../tenant/types";
 import { getToolDef, toolDefs, type McpErr, type McpOk, type McpResult, type ToolName } from "./contracts";
 import { decimalSum, makeMcpState, type McpState } from "./ledger-data";
+import { buildReviewScreenResponse, SCREEN_PAYLOAD_BUDGET_BYTES } from "../screens/review-screen";
 
 export type CallerIdentity =
   | { kind: "session"; session: AuthSession | null; memberships: MembershipStore }
@@ -108,6 +109,73 @@ export async function executeToolCall(
   };
 
   switch (toolName as ToolName) {
+    case "save_review_draft": {
+      // Draft only: never answers/approves. Stored per question id as exact string.
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
+        const drafts = (data.drafts && typeof data.drafts === "object" && !Array.isArray(data.drafts)) ? data.drafts : {};
+        // store as JSONB object exactly (no comma-splitting / no CSV)
+        await opts.db.query(
+          `insert into tenant_review_drafts (company_id, user_id, month, drafts, updated_at)
+           values (current_setting('app.company_id', true), $1, $2, $3::jsonb, now())
+           on conflict (company_id, user_id, month) do update set drafts=excluded.drafts, updated_at=now()`,
+          [t.userId, data.month, JSON.stringify(drafts)]
+        );
+        const structured = { company_id_scope: "session" as const, month: data.month, saved: true as const, draft_count: Object.keys(drafts).length };
+        return finish(ok(structured, `Draft saved for ${data.month} (${Object.keys(drafts).length} field(s)).`));
+      }
+      // local fallback (no DB configured) - tests/dev only
+      const drafts = (data.drafts && typeof data.drafts === "object" && !Array.isArray(data.drafts)) ? data.drafts : {};
+      (state as any).__drafts ??= new Map();
+      (state as any).__drafts.set(`${t.companyId}:${t.userId}:${data.month}`, JSON.parse(JSON.stringify(drafts)));
+      const structured = { company_id_scope: "session" as const, month: data.month, saved: true as const, draft_count: Object.keys(drafts).length };
+      return finish(ok(structured, `Draft saved for ${data.month} (${Object.keys(drafts).length} field(s)).`));
+    }
+    case "load_review_draft": {
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
+        const r = await opts.db.query(`select drafts from tenant_review_drafts where company_id=current_setting('app.company_id', true) and user_id=$1 and month=$2 limit 1`, [t.userId, data.month]);
+        const drafts = (r.rows[0] as any)?.drafts ?? {};
+        const structured = { company_id_scope: "session" as const, month: data.month, drafts: (drafts && typeof drafts === "object" && !Array.isArray(drafts)) ? drafts : {} };
+        return finish(ok(structured, `Draft loaded for ${data.month} (${Object.keys(structured.drafts).length} field(s)).`));
+      }
+      const drafts = ((state as any).__drafts?.get(`${t.companyId}:${t.userId}:${data.month}`)) ?? {};
+      const structured = { company_id_scope: "session" as const, month: data.month, drafts };
+      return finish(ok(structured, `Draft loaded for ${data.month} (${Object.keys(drafts).length} field(s)).`));
+    }
+    case "review_open_questions": {
+      // Reuse status/questions data, return screen + complete text answer.
+      let close: any = getClose(state, t.companyId, data.month);
+      let openQuestions: any[] = state.questions.filter((q) => q.companyId === t.companyId && q.month === data.month && q.status === "open");
+      let exceptions: any[] = state.exceptions.filter((e) => e.companyId === t.companyId && e.month === data.month && e.status === "open");
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
+        const c = await opts.db.query(`select month,status,submitted_by,approved_by,approved_at,updated_at from tenant_closes where company_id=current_setting('app.company_id', true) and month=$1 limit 1`, [data.month]);
+        close = c.rows[0] ? { companyId: t.companyId, month: c.rows[0].month, status: c.rows[0].status, submitted_by: c.rows[0].submitted_by, approved_by: c.rows[0].approved_by, approved_at: c.rows[0].approved_at, updated_at: c.rows[0].updated_at } : null;
+        const q = await opts.db.query(`select question_id, month, status, prompt, created_at, created_by_role, answer_text, answered_at, answered_by_role, worker_suggestion, suggestion_reason, amount_pkr, source_label from tenant_close_questions where company_id=current_setting('app.company_id', true) and month=$1 and status='open' order by created_at asc`, [data.month]);
+        openQuestions = q.rows.map((r: any) => ({ question_id: r.question_id, month: r.month, status: r.status, prompt: r.prompt, created_at: r.created_at, created_by_role: r.created_by_role, worker_suggestion: r.worker_suggestion, suggestion_reason: r.suggestion_reason, amount_pkr: r.amount_pkr, source: r.source_label, ...(r.answer_text ? { answer: { text: r.answer_text, answered_at: r.answered_at, answered_by_role: r.answered_by_role } } : {}) }));
+        const e = await opts.db.query(`select exception_id from tenant_close_exceptions where company_id=current_setting('app.company_id', true) and month=$1 and status='open'`, [data.month]);
+        exceptions = e.rows;
+      }
+      const status = close?.status ?? "not_started";
+      const screen = await buildReviewScreenResponse({
+        month: data.month,
+        companyId: t.companyId,
+        viewer: { userId: t.userId, role: t.role },
+        status: { status, open_questions_count: openQuestions.length, exceptions_count: exceptions.length, as_of: asOf() },
+        questions: openQuestions.map((q: any) => ({
+          question_id: q.question_id,
+          prompt: q.prompt,
+          status: q.status,
+          worker_suggestion: q.answer?.text || q.worker_suggestion || "Needs confirmation.",
+          reason: q.answer?.text ? "Previously answered" : (q.suggestion_reason || "Suggested from recorded close context; confirm before posting."),
+          amount_pkr: q.amount_pkr ?? undefined,
+          source: q.source ?? undefined,
+        })),
+      });
+      const structured = { ...screen.structuredContent, company_id_scope: "session", ui_resource_uri: "ui://ledger-desk/review-open-questions.html", payload_budget_bytes: SCREEN_PAYLOAD_BUDGET_BYTES };
+      return finish({ ok: true, status: 200, content: [{ type: "text" as const, text: screen.content[0]?.text ?? "" }], structuredContent: structured });
+    }
     case "get_close_status": {
       let close: any = getClose(state, t.companyId, data.month);
       let openQuestions: any[] = state.questions.filter((q) => q.companyId === t.companyId && q.month === data.month && q.status === "open");
@@ -142,17 +210,19 @@ export async function executeToolCall(
       let rows: any[] = state.questions.filter((q) => q.companyId === t.companyId && q.month === data.month);
       if (opts?.db && opts?.setTenantContext) {
         await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
-        const q = await opts.db.query(`select question_id, month, status, prompt, created_at, created_by_role, answer_text, answered_at, answered_by_role from tenant_close_questions where company_id=current_setting('app.company_id', true) and month=$1 order by created_at asc`, [data.month]);
-        rows = q.rows.map((r: any) => ({ question_id: r.question_id, month: r.month, status: r.status, prompt: r.prompt, created_at: r.created_at, created_by_role: r.created_by_role, ...(r.answer_text ? { answer: { text: r.answer_text, answered_at: r.answered_at, answered_by_role: r.answered_by_role } } : {}) }));
+        const q = await opts.db.query(`select question_id, month, status, prompt, created_at, created_by_role, answer_text, answered_at, answered_by_role, worker_suggestion, suggestion_reason, amount_pkr, source_label from tenant_close_questions where company_id=current_setting('app.company_id', true) and month=$1 order by created_at asc`, [data.month]);
+        rows = q.rows.map((r: any) => ({ question_id: r.question_id, month: r.month, status: r.status, prompt: r.prompt, created_at: r.created_at, created_by_role: r.created_by_role, worker_suggestion: r.worker_suggestion, suggestion_reason: r.suggestion_reason, amount_pkr: r.amount_pkr, source: r.source_label, ...(r.answer_text ? { answer: { text: r.answer_text, answered_at: r.answered_at, answered_by_role: r.answered_by_role } } : {}) }));
       }
       if (statusFilter !== "all") rows = rows.filter((q: any) => q.status === statusFilter);
-      const questions = rows.slice(0, data.limit ?? 20).map((q: any) => ({ question_id: q.question_id, month: q.month, status: q.status, prompt: q.prompt, created_at: q.created_at, created_by_role: q.created_by_role, ...(q.answer ? { answer: q.answer } : {}) }));
+      const questions = rows.slice(0, data.limit ?? 20).map((q: any) => ({ question_id: q.question_id, month: q.month, status: q.status, prompt: q.prompt, created_at: q.created_at, created_by_role: q.created_by_role, worker_suggestion: q.worker_suggestion ?? undefined, reason: q.suggestion_reason ?? undefined, amount_pkr: q.amount_pkr ?? undefined, source: q.source ?? undefined, ...(q.answer ? { answer: q.answer } : {}) }));
       const structured = { month: data.month, status_filter: statusFilter, questions, total: questions.length };
       const lines = [
         `Questions (${statusFilter}) for ${data.month}: ${questions.length}`,
         ...questions.map((q: any, i: number) => {
           const ans = q.answer?.text ? ` | answer: ${q.answer.text}` : "";
-          return `  ${i + 1}. [${q.question_id}] (${q.status}) ${q.prompt}${ans}`;
+          const sug = q.worker_suggestion ? ` | suggestion: ${q.worker_suggestion}${q.reason ? ` (${q.reason})` : ""}` : "";
+          const amt = (q.amount_pkr || q.source) ? ` | amount/source: ${[q.amount_pkr ? `${q.amount_pkr} PKR` : null, q.source].filter(Boolean).join(" | ")}` : "";
+          return `  ${i + 1}. [${q.question_id}] (${q.status}) ${q.prompt}${sug}${amt}${ans}`;
         }),
       ];
       return finish(ok(structured, lines.join("\n")));
@@ -164,14 +234,14 @@ export async function executeToolCall(
         if (!found.rows[0]) return finish(err(404, "not_found", "Question not found in your company.", "Call list_open_questions to see valid IDs."));
         const answeredAt = new Date().toISOString();
         await opts.db.query(`update tenant_close_questions set status='answered', answer_text=$2, answered_at=$3::timestamptz, answered_by_role=$4 where company_id=current_setting('app.company_id', true) and question_id=$1`, [data.question_id, String(data.answer_text), answeredAt, t.role]);
-        const structured = { question_id: data.question_id, month: found.rows[0].month, status: "answered", recorded_at: answeredAt, recorded_by_role: t.role, note: "Answer recorded. Review close status next." };
+        const structured = { company_id_scope: "session", question_id: data.question_id, month: found.rows[0].month, status: "answered", recorded_at: answeredAt, recorded_by_role: t.role, note: "Answer recorded. Review close status next." };
         return finish(ok(structured, `Answer recorded for ${data.question_id}. Review close status next.`));
       }
       const q = state.questions.find((x) => x.companyId === t.companyId && x.question_id === data.question_id);
       if (!q) return finish(err(404, "not_found", "Question not found in your company.", "Call list_open_questions to see valid IDs."));
       q.status = "answered";
       q.answer = { text: String(data.answer_text), answered_at: asOf(), answered_by_role: t.role };
-      const structured = { question_id: q.question_id, month: q.month, status: "answered", recorded_at: q.answer.answered_at, recorded_by_role: t.role, note: "Answer recorded. Review close status next." };
+      const structured = { company_id_scope: "session", question_id: q.question_id, month: q.month, status: "answered", recorded_at: q.answer.answered_at, recorded_by_role: t.role, note: "Answer recorded. Review close status next." };
       return finish(ok(structured, `Answer recorded for ${q.question_id}. Review close status next.`));
     }
     case "list_exceptions": {
@@ -198,7 +268,7 @@ export async function executeToolCall(
         const close = c.rows[0];
         if (!close) return finish(err(404, "not_found", "Close record not found for this month.", "Call get_close_status for a valid month."));
         if (close.status === "approved") {
-          return finish(ok({ month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." }, `${data.month} close is already approved.`));
+          return finish(ok({ company_id_scope: "session", month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." }, `${data.month} close is already approved.`));
         }
         if (String(close.submitted_by) === t.userId) {
           return finish(err(403, "self_approval_forbidden", "You cannot approve work you recorded/submitted.", "Ask another owner or reviewer to approve."));
@@ -208,12 +278,12 @@ export async function executeToolCall(
         if (q.rows.length > 0 || ex.rows.length > 0) return finish(err(409, "close_blocked", "Close has open blockers.", "Call get_close_status / list_open_questions / list_exceptions, resolve blockers, then retry."));
         const approvedAt = new Date().toISOString();
         await opts.db.query(`update tenant_closes set status='approved', approved_by=$2, approved_at=$3::timestamptz, updated_at=$3::timestamptz where company_id=current_setting('app.company_id', true) and month=$1`, [data.month, t.userId, approvedAt]);
-        return finish(ok({ month: data.month, status: "approved", approved_at: approvedAt, approved_by_role: t.role, maker_checker: "passed", note: "Close approved." }, `${data.month} close approved.`));
+        return finish(ok({ company_id_scope: "session", month: data.month, status: "approved", approved_at: approvedAt, approved_by_role: t.role, maker_checker: "passed", note: "Close approved." }, `${data.month} close approved.`));
       }
       const close = getClose(state, t.companyId, data.month);
       if (!close) return finish(err(404, "not_found", "Close record not found for this month.", "Call get_close_status for a valid month."));
       if (close.status === "approved") {
-        const structured = { month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." };
+        const structured = { company_id_scope: "session", month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." };
         return finish(ok(structured, `${data.month} close is already approved.`));
       }
       // maker-checker: submitter cannot approve their own prepared/submitted close
@@ -229,7 +299,7 @@ export async function executeToolCall(
       close.approved_by = t.userId;
       close.approved_at = asOf();
       state.approvals.push({ companyId: t.companyId, month: data.month, approved_by: t.userId, approved_at: close.approved_at, idempotency_key: data.idempotency_key, note: data.approval_note });
-      const structured = { month: data.month, status: "approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Close approved." };
+      const structured = { company_id_scope: "session", month: data.month, status: "approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Close approved." };
       return finish(ok(structured, `${data.month} close approved.`));
     }
     case "record_expense": {

@@ -127,13 +127,22 @@ async function buildMcpHandler(authContext: any) {
     const dbSetTenantContext = ctx?.props?.setTenantContext;
 
     for (const def of toolDefs) {
+      const isReviewScreen = def.name === "review_open_questions";
       (server as any).registerTool(
         def.name,
-        { title: def.title, description: def.description, inputSchema: def.inputSchema, annotations: def.annotations },
+        {
+          title: def.title,
+          description: def.description,
+          inputSchema: def.inputSchema,
+          annotations: def.annotations,
+          ...(isReviewScreen ? { _meta: { ui: { resourceUri: "ui://ledger-desk/review-open-questions.html" }, "ui/resourceUri": "ui://ledger-desk/review-open-questions.html" } } : {}),
+        },
         async (args: any) => {
           const correlationId = `mcp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
           const r = await executeToolCall(state, identity, def.name, args, { correlationId, logs, db, setTenantContext: dbSetTenantContext });
-          return r.ok ? mcpOkResult(r) : mcpErrorResult(r);
+          const out = r.ok ? mcpOkResult(r) : mcpErrorResult(r);
+          if (isReviewScreen) (out as any)._meta = { ui: { resourceUri: "ui://ledger-desk/review-open-questions.html" }, "ui/resourceUri": "ui://ledger-desk/review-open-questions.html" };
+          return out;
         },
       );
     }
@@ -159,6 +168,17 @@ async function buildMcpHandler(authContext: any) {
         },
       );
     }
+
+    // Step 22: MCP App screen resource (self-contained HTML bundle)
+    (server as any).registerResource(
+      "review-open-questions-screen",
+      "ui://ledger-desk/review-open-questions.html",
+      { title: "Review open questions screen", description: "MCP App screen for monthly close review (text fallback available).", mimeType: "text/html;profile=mcp-app" },
+      async (uri: URL) => {
+        const { REVIEW_SCREEN_HTML } = await import("../screens/review-screen-html");
+        return { contents: [{ uri: uri.toString(), mimeType: "text/html;profile=mcp-app", text: REVIEW_SCREEN_HTML, _meta: { ui: { prefersBorder: true } } }] };
+      },
+    );
 
     (server as any).registerPrompt(
       promptDef.name,

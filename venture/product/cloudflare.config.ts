@@ -23,6 +23,7 @@ export default defineConfig({
     exports: {
       PiDurableWorker: exports.durableObject({ storage: "sqlite" }),
       SdkWorker: exports.durableObject({ storage: "sqlite" }),
+      ReviewDraftDO: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       PI_WORKER: bindings.durableObject({
@@ -32,6 +33,10 @@ export default defineConfig({
       SDK_WORKER: bindings.durableObject({
         worker: "ledger-desk-product",
         exportName: "SdkWorker",
+      }),
+      REVIEW_DRAFT_DO: bindings.durableObject({
+        worker: "ledger-desk-product",
+        exportName: "ReviewDraftDO",
       }),
     },
   },

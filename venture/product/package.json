@@ -12,13 +12,15 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "eval": "promptfoo eval",
-    "test:contract:native": "node scripts/run-native-contract.mjs"
+    "test:contract:native": "node scripts/run-native-contract.mjs",
+    "build:screens": "node scripts/build-screens.mjs"
   },
   "dependencies": {
     "@better-auth/cimd": "^1.7.32",
     "@better-auth/mcp": "^1.7.32",
     "@earendil-works/pi-ai": "1.8.x",
     "@earendil-works/pi-durable": "1.8.x",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.3.1",
     "@openai/agents": "0.23.x",
     "agents": "0.35.x",
@@ -28,8 +30,13 @@
     "@cloudflare/vitest-pool-workers": "^0.12.21",
     "@neondatabase/serverless": "^1.2.2",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "cf": "^1.0.0",
+    "esbuild": "^0.28.2",
     "promptfoo": "^0.120.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.9.0",
     "vitest": "~3.2.0"
   }
