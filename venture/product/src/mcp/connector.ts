@@ -6,6 +6,7 @@ import { createAuth } from "../auth/auth";
 import { authSessionFromBetterAuth } from "../tenant/better-auth-session";
 import { PgMembershipStore, setTenantContext } from "../tenant/pg-membership-store";
 import type { AuthSession, MembershipStore } from "../tenant/types";
+import { setConfirmationSealSecret } from "./close-confirmation";
 
 // Stateless MCP handler created once at module level when first needed.
 // Lazy import keeps vitest (workers pool) from failing on optional MCP peer deps.
@@ -17,6 +18,7 @@ export type McpEnv = {
   BETTER_AUTH_TRUSTED_ORIGINS?: string;
   MCP_LOCAL_DEV_PROOF?: string; // "1" enables local proof tokens (NEVER in production)
   MCP_RESOURCE?: string;
+  CONFIRMATION_SEAL_SECRET?: string;
 };
 
 type Db = { query: (text: string, params?: any[]) => Promise<{ rows: any[] }> };
@@ -125,6 +127,8 @@ async function buildMcpHandler(authContext: any) {
     const logs: ToolCallLog[] = ctx?.props?.logs ?? mcpLogs;
     const db = ctx?.props?.db;
     const dbSetTenantContext = ctx?.props?.setTenantContext;
+    const workflow = ctx?.props?.workflow;
+    const eventQueue = ctx?.props?.eventQueue;
 
     for (const def of toolDefs) {
       const isReviewScreen = def.name === "review_open_questions";
@@ -139,7 +143,7 @@ async function buildMcpHandler(authContext: any) {
         },
         async (args: any) => {
           const correlationId = `mcp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-          const r = await executeToolCall(state, identity, def.name, args, { correlationId, logs, db, setTenantContext: dbSetTenantContext });
+          const r = await executeToolCall(state, identity, def.name, args, { correlationId, logs, db, setTenantContext: dbSetTenantContext, workflow, eventQueue });
           const out = r.ok ? mcpOkResult(r) : mcpErrorResult(r);
           if (isReviewScreen) (out as any)._meta = { ui: { resourceUri: "ui://ledger-desk/review-open-questions.html" }, "ui/resourceUri": "ui://ledger-desk/review-open-questions.html" };
           return out;
@@ -206,6 +210,8 @@ async function handleMcpRequestWithIdentity(request: Request, env: McpEnv, ctx: 
     db,
     // Session-level (is_local=false) because we use a dedicated client without an explicit tx.
     setTenantContext: client ? (async (sql: any, companyId: string) => { await sql("select set_config('app.company_id', $1, false)", [companyId]); }) : undefined,
+    workflow: (env as any).MONTHLY_CLOSE_WORKFLOW,
+    eventQueue: (env as any).CLOSE_EVENTS_QUEUE,
   };
   const handler: any = await buildMcpHandler({ props });
   try {
@@ -242,6 +248,7 @@ function withCors(res: Response): Response {
 
 export async function handleMcpRequest(request: Request, env: McpEnv, ctx: any): Promise<Response> {
   try {
+    if (env.CONFIRMATION_SEAL_SECRET) setConfirmationSealSecret(env.CONFIRMATION_SEAL_SECRET);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }

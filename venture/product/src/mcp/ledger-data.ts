@@ -65,7 +65,10 @@ export type ExpenseDraft = {
   idempotency_key: string;
 };
 
+export type CompanyRecord = { companyId: string; name: string };
+
 export type McpState = {
+  companies: CompanyRecord[];
   entries: LedgerEntry[];
   closes: CloseRecord[];
   questions: Question[];
@@ -77,6 +80,10 @@ export type McpState = {
 
 export function makeMcpState(): McpState {
   return {
+    companies: [
+      { companyId: "company-a", name: "Demo Traders" },
+      { companyId: "company-b", name: "Other Co" },
+    ],
     entries: [
       // Company A (made-up) - supplies total 4250.00 (2 entries) for 2026-10
       { entry_id: "a-sup-1", companyId: "company-a", date: "2026-10-03", amount_pkr: "2000.00", currency: "PKR", category: "supplies", supplier: "Metro Flour", description: "Flour purchase", source: "bank" },

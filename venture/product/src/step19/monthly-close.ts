@@ -5,6 +5,7 @@
 import { postEntriesDoor } from "../dsor/door";
 import type { DoorDeps } from "../dsor/door";
 import { Coordinator } from "./coordinator";
+import { publishCloseEventToQueue } from "../mcp/close-events";
 
 export type CloseStatus =
   | "reconciling"
@@ -145,6 +146,9 @@ export async function runMonthlyClose(
     ownerAnswers?: boolean;
     accountantSignoff?: boolean;
     waitTimeoutMs?: number;
+    eventQueue?: { send: (body: any) => Promise<void> };
+    // Authority re-check before each consequential step (stateless: caller passes verifier).
+    authorizeStep?: (step: string) => Promise<{ ok: true } | { ok: false; reason: string }>;
   },
 ) {
   const now = input.now ?? (() => "2026-12-30T00:00:00.000Z");
@@ -166,6 +170,16 @@ export async function runMonthlyClose(
     if (!gate.ok) {
       run.steps.push({ name, status: "timed_out", at: now() });
       throw new Error(`stopped_before_${name}`);
+    }
+    if (input.authorizeStep) {
+      const authz = await input.authorizeStep(name);
+      if (!authz.ok) {
+        run.steps.push({ name, status: "timed_out", at: now() });
+        const err: any = new Error(`authority_stopped:${authz.reason}`);
+        err.code = "authority_stopped";
+        err.reason = authz.reason;
+        throw err;
+      }
     }
     const stepId = `${stableId}:${name}`;
     coordinator.startStep(stepId, { companyId: input.companyId, month: input.month, step: name });
@@ -201,6 +215,14 @@ export async function runMonthlyClose(
 
     // 4) wait for owner answers (waitForEvent with timeout)
     run.status = "waiting_for_owner_answers";
+    // Event: questions ready / waiting for you (IDs/count only, no record contents).
+    await publishCloseEventToQueue(input.eventQueue, {
+      name: "close.waiting_for_you",
+      companyId: input.companyId,
+      closeId: stableId,
+      month: input.month,
+      openQuestionsCount: run.exceptions.length,
+    });
     const ownerArrived = input.ownerAnswers === true || store.getReviewEvent(stableId).ownerAnswered === true;
     if (!ownerArrived) {
       // timeout -> clear ended state
@@ -212,6 +234,14 @@ export async function runMonthlyClose(
 
     // 5) wait for accountant sign-off (waitForEvent with timeout)
     run.status = "waiting_for_accountant_signoff";
+    // Event: ready for approve (IDs/count only, no record contents).
+    await publishCloseEventToQueue(input.eventQueue, {
+      name: "close.ready_to_approve",
+      companyId: input.companyId,
+      closeId: stableId,
+      month: input.month,
+      openQuestionsCount: 0,
+    });
     const acctArrived = input.accountantSignoff === true || store.getReviewEvent(stableId).accountantSignedOff === true;
     if (!acctArrived) {
       run.status = "timed_out_waiting_for_review";
@@ -228,6 +258,12 @@ export async function runMonthlyClose(
 
     run.status = "completed";
     return { ok: true as const, run, ended: true, timedOut: false, status: run.status };
+  } catch (e: any) {
+    if (e?.code === "authority_stopped") {
+      run.status = "waiting_for_owner_answers"; // preserve a clear non-approved/non-completed state
+      return { ok: false as const, run, ended: true, timedOut: false, status: "stopped_for_authority", reason: String(e.reason || "not_authorized") };
+    }
+    throw e;
   } finally {
     coordinator.releaseLock(lockKey);
   }

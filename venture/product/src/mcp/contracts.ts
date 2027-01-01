@@ -15,7 +15,9 @@ export type ToolName =
   | "ask_books"
   | "review_open_questions"
   | "save_review_draft"
-  | "load_review_draft";
+  | "load_review_draft"
+  | "start_close"
+  | "get_job_status";
 
 export type ToolHint = { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
 
@@ -101,8 +103,15 @@ export const toolDefs: ToolDef[] = [
   {
     name: "approve_close",
     title: "Approve close",
-    description: "Approve a month's close for the signed-in company (action). Reviewer/owner only. Maker-checker: submitter cannot approve their own close. Do not use for status/readiness questions.",
-    inputSchema: z.object({ month, approval_note: z.string().max(300).optional(), idempotency_key: idem }).strict(),
+    description: "Approve a month's close for the signed-in company (irreversible action). Asks for confirmation first (two-call fallback: returns confirmation prompt + sealed request_state + confirmation_code; second call confirms). Reviewer/owner only. Maker-checker: submitter cannot approve their own close. Do not use for status/readiness questions.",
+    inputSchema: z.object({
+      month,
+      approval_note: z.string().max(300).optional(),
+      idempotency_key: idem,
+      request_state: z.string().max(4096).optional(),
+      confirmation_code: z.string().max(64).optional(),
+      confirmation: z.enum(["yes", "confirm", "approve"]).optional(),
+    }).strict(),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     rolesAllowed: ["owner", "reviewer"],
   },
@@ -140,6 +149,22 @@ export const toolDefs: ToolDef[] = [
       if (v.query_type === "spend_by_supplier" && !v.supplier) ctx.addIssue({ code: "custom", path: ["supplier"], message: "supplier is required for spend_by_supplier" });
       if (v.query_type === "period_comparison" && (!v.compare_period_start || !v.compare_period_end)) ctx.addIssue({ code: "custom", path: ["compare_period_start"], message: "compare_period_start/end required for period_comparison" });
     }),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    rolesAllowed: ["owner", "reviewer", "viewer"],
+  },
+  {
+    name: "start_close",
+    title: "Start close",
+    description: "Start the monthly close as long-running work (task). Returns a task handle at once; the Step 19 Workflow runs in background with the tenant envelope. Use get_job_status to poll when Tasks are not supported.",
+    inputSchema: z.object({ month, idempotency_key: idem }).strict(),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    rolesAllowed: ["owner", "reviewer"],
+  },
+  {
+    name: "get_job_status",
+    title: "Get job status",
+    description: "Read status of a long-running close task for the signed-in company. Fallback for clients without Tasks support. Same status as the task handle.",
+    inputSchema: z.object({ task_id: z.string().min(1).max(200) }).strict(),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     rolesAllowed: ["owner", "reviewer", "viewer"],
   },

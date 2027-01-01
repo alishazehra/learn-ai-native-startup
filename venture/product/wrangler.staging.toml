@@ -21,6 +21,11 @@ class_name = "SdkWorker"
 name = "REVIEW_DRAFT_DO"
 class_name = "ReviewDraftDO"
 
+[[workflows]]
+name = "monthly-close-workflow-staging"
+binding = "MONTHLY_CLOSE_WORKFLOW"
+class_name = "MonthlyCloseWorkflow"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["PiDurableWorker", "SdkWorker"]
@@ -28,3 +33,7 @@ new_sqlite_classes = ["PiDurableWorker", "SdkWorker"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["ReviewDraftDO"]
+
+[[queues.producers]]
+binding = "CLOSE_EVENTS_QUEUE"
+queue = "ledger-desk-close-events-staging"

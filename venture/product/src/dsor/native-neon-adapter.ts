@@ -10,6 +10,8 @@ export class NativeNeonDsorAdapter implements DsorPort {
   private async tx<T>(companyId: string, build: (tx: any) => any[]): Promise<T[]> {
     return await this.sql.transaction((tx: any) => [
       tx`SELECT set_config('app.company_id', ${companyId}, true)`,
+      // Ensure legacy companies row exists for this tenant (FK target for decisions/intents). Tenant-scoped only.
+      tx`INSERT INTO companies (id, name) VALUES (${companyId}, ${companyId}) ON CONFLICT (id) DO NOTHING`,
       ...build(tx),
     ]);
   }

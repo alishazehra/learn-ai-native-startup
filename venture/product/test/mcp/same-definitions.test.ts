@@ -16,6 +16,8 @@ describe("Step 21 shared tool definitions (worker + MCP)", () => {
       "approve_close",
       "record_expense",
       "ask_books",
+      "start_close",
+      "get_job_status",
     ]);
     for (let i = 0; i < mcpToolDefs.length; i++) { const a=mcpToolDefs[i]!; const b=step21ToolDefs[i]!;
       expect(a.annotations).toEqual(b.annotations);

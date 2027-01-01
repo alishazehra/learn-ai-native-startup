@@ -3,6 +3,10 @@ import type { AuthSession, Membership, MembershipStore, Role } from "../tenant/t
 import { getToolDef, toolDefs, type McpErr, type McpOk, type McpResult, type ToolName } from "./contracts";
 import { decimalSum, makeMcpState, type McpState } from "./ledger-data";
 import { buildReviewScreenResponse, SCREEN_PAYLOAD_BUDGET_BYTES } from "../screens/review-screen";
+import { makeConfirmationCode, sealApprovalRequestState, verifyApprovalRequestState } from "./close-confirmation";
+import { createCloseTask, getCloseTask, getCloseTaskFromDb } from "./close-tasks";
+import { MonthlyCloseStore, startMonthlyClose } from "../step19/monthly-close";
+import { formatCallerToken } from "../step19/caller-token";
 
 export type CallerIdentity =
   | { kind: "session"; session: AuthSession | null; memberships: MembershipStore }
@@ -59,12 +63,15 @@ function getClose(state: McpState, companyId: string, month: string) {
   return state.closes.find((c) => c.companyId === companyId && c.month === month) ?? null;
 }
 
+const g = globalThis as any;
+const step19Store: MonthlyCloseStore = g.__ledger_step19_store ?? (g.__ledger_step19_store = new MonthlyCloseStore());
+
 export async function executeToolCall(
   state: McpState,
   identity: CallerIdentity,
   toolName: string,
   args: unknown,
-  opts?: { correlationId?: string; logs?: ToolCallLog[]; db?: { query: (text: string, params?: any[]) => Promise<{ rows: any[] }> }; setTenantContext?: (db: any, companyId: string) => Promise<void> },
+  opts?: { correlationId?: string; logs?: ToolCallLog[]; db?: { query: (text: string, params?: any[]) => Promise<{ rows: any[] }> }; setTenantContext?: (db: any, companyId: string) => Promise<void>; clientSupportsTasks?: boolean; workflow?: any; eventQueue?: any },
 ): Promise<McpResult> {
   const correlationId = opts?.correlationId ?? `corr_${Math.random().toString(36).slice(2, 10)}`;
   const log = (outcome: string, companyId: string | null) => {
@@ -92,9 +99,12 @@ export async function executeToolCall(
 
   // idempotency for write tools
   const idempoKey = typeof data.idempotency_key === "string" ? `${toolName}:${t.companyId}:${t.userId}:${data.idempotency_key}` : null;
+  const fingerprintData = (toolName === "approve_close")
+    ? { month: data.month, approval_note: data.approval_note, idempotency_key: data.idempotency_key }
+    : data;
   if (idempoKey) {
     const prev = state.idempotency[idempoKey];
-    const fingerprint = JSON.stringify({ toolName, data });
+    const fingerprint = JSON.stringify({ toolName, data: fingerprintData });
     if (prev) {
       if (prev.fingerprint !== fingerprint) { log("idempotency_conflict", t.companyId); return err(409, "idempotency_conflict", "Same idempotency key was used with different payload.", "Use a new idempotency key for a different request."); }
       log("idempotent_replay", t.companyId);
@@ -103,7 +113,7 @@ export async function executeToolCall(
   }
 
   const finish = (r: McpResult): McpResult => {
-    if (idempoKey && r.ok) state.idempotency[idempoKey] = { tool: toolName, companyId: t.companyId, userId: t.userId, fingerprint: JSON.stringify({ toolName, data }), result: r };
+    if (idempoKey && r.ok) state.idempotency[idempoKey] = { tool: toolName, companyId: t.companyId, userId: t.userId, fingerprint: JSON.stringify({ toolName, data: fingerprintData }), result: r };
     log(r.ok ? "ok" : "error", t.companyId);
     return r;
   };
@@ -142,6 +152,102 @@ export async function executeToolCall(
       const drafts = ((state as any).__drafts?.get(`${t.companyId}:${t.userId}:${data.month}`)) ?? {};
       const structured = { company_id_scope: "session" as const, month: data.month, drafts };
       return finish(ok(structured, `Draft loaded for ${data.month} (${Object.keys(drafts).length} field(s)).`));
+    }
+    case "start_close": {
+      // Long work: start Step 19 Workflow with tenant envelope; return task handle at once.
+      const task = createCloseTask({ companyId: t.companyId, userId: t.userId, month: data.month, requestId: data.idempotency_key });
+      // Start/record workflow idempotently (stable ID = task handle).
+      await startMonthlyClose(step19Store, { companyId: t.companyId, month: data.month });
+      // DB path: ensure tenant_closes row exists (idempotent; never reset approved month).
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
+        await opts.db.query(
+          `insert into tenant_closes (company_id, month, status, submitted_by, updated_at)
+           values (current_setting('app.company_id', true), $1, 'in_progress', $2, now())
+           on conflict (company_id, month) do nothing`,
+          [data.month, t.userId],
+        );
+      }
+      // Runtime path: create real Cloudflare Workflow instance (idempotent by stable ID).
+      if (opts?.workflow) {
+        const workflowInstanceId = task.task_id.replace(/[^a-zA-Z0-9_-]/g, "_");
+        try {
+          await opts.workflow.create({
+            id: workflowInstanceId,
+            params: {
+              companyId: t.companyId,
+              month: data.month,
+              callerToken: formatCallerToken({ companyId: t.companyId, userId: t.userId, role: t.role as "owner" | "accountant" | "reviewer" }),
+              actorUserId: t.userId,
+            },
+          });
+        } catch {
+          // Already exists / get-or-create semantics: safe to ignore.
+        }
+      }
+      const supportsTasks = opts?.clientSupportsTasks === true;
+      const structured = {
+        company_id_scope: "session" as const,
+        month: data.month,
+        task_id: task.task_id,
+        status: task.status,
+        started: true,
+        workflow: "monthly_close",
+        tenant_envelope: { companyId: t.companyId, personId: t.userId, requestId: data.idempotency_key },
+        poll_tool: "get_job_status",
+        ...(supportsTasks ? {} : { note: "Client did not declare Tasks support; use get_job_status to poll status." }),
+      };
+      // Never return a task-shaped capability to clients that did not declare Tasks support.
+      // We still return the handle + poll instruction via the tool result (fallback path).
+      return finish(ok(structured, `Close started for ${data.month}. Task handle: ${task.task_id}. Status: ${task.status}. Poll with get_job_status.`));
+    }
+    case "get_job_status": {
+      let task = null as null | { task_id: string; status: string; reason?: string };
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
+        task = await getCloseTaskFromDb({ db: opts.db, companyId: t.companyId, taskId: data.task_id });
+      } else {
+        task = getCloseTask({ companyId: t.companyId, taskId: data.task_id });
+      }
+      // Prefer real Workflow instance status when available (honest; don't mask errored runs).
+      if (opts?.workflow && typeof data.task_id === "string" && data.task_id.startsWith(`company:${t.companyId}:close:`)) {
+        try {
+          const workflowInstanceId = data.task_id.replace(/[^a-zA-Z0-9_-]/g, "_");
+          const inst = await opts.workflow.get(workflowInstanceId);
+          const st: any = await inst.status();
+          const wfStatus = String(st?.status || "");
+          if (wfStatus === "errored" || wfStatus === "terminated") {
+            const reason = st?.error?.message ? String(st.error.message) : wfStatus;
+            task = { task_id: data.task_id, status: "failed", reason };
+          } else if (wfStatus === "complete" || wfStatus === "completed") {
+            task = { task_id: data.task_id, status: "completed" };
+          } else if (wfStatus === "running" || wfStatus === "queued" || wfStatus === "paused" || wfStatus === "waiting" || wfStatus === "waitingForPause" || wfStatus === "unknown") {
+            // Running/waiting workflow means it's alive and awaiting next step/event; report input_required (not plain "working").
+            if (!task) task = { task_id: data.task_id, status: "input_required" };
+            if (task.status !== "failed" && task.status !== "blocked" && task.status !== "completed") {
+              task = { ...task, status: "input_required" };
+            }
+          }
+        } catch {
+          // ignore lookup errors; fall back to derived status
+        }
+      }
+      if (!task) return finish(err(404, "not_found", "Task not found for this company.", "Start a close first or check the task_id."));
+      const nextStep =
+        task.status === "input_required" ? "Next step: review open questions / waiting for approval. Use review_open_questions or get_close_status."
+        : task.status === "completed" ? "Next step: close is complete."
+        : task.status === "blocked" ? "Next step: stopped (authority/role issue). Check membership/role, then start again if appropriate."
+        : task.status === "failed" ? "Next step: check the reason and retry if safe."
+        : "Next step: wait and poll get_job_status.";
+      const structured = {
+        company_id_scope: "session" as const,
+        task_id: task.task_id,
+        status: task.status,
+        ...(task.reason ? { reason: task.reason } : {}),
+        poll_tool: "get_job_status",
+        next_step: nextStep,
+      };
+      return finish(ok(structured, `Task ${task.task_id}: ${task.status}${task.reason ? ` (${task.reason})` : ""}. ${nextStep}`));
     }
     case "review_open_questions": {
       // Reuse status/questions data, return screen + complete text answer.
@@ -262,6 +368,12 @@ export async function executeToolCall(
       return finish(ok(structured, lines.join("\n")));
     }
     case "approve_close": {
+      const demoNames: Record<string, string> = { "company_demo_traders": "Demo Traders" };
+      const companyName = state.companies?.find((c) => c.companyId === t.companyId)?.name || demoNames[t.companyId] || t.companyId;
+      const confirmationPrompt = `Approve ${data.month} for ${companyName}? This locks the month and answers can no longer be changed.`;
+      const argsForConfirm = { month: data.month, idempotency_key: data.idempotency_key, ...(data.approval_note ? { approval_note: data.approval_note } : {}) };
+
+      // Precheck before confirmation: don't ask to confirm an action that would be refused.
       if (opts?.db && opts?.setTenantContext) {
         await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
         const c = await opts.db.query(`select month,status,submitted_by,approved_by,approved_at from tenant_closes where company_id=current_setting('app.company_id', true) and month=$1 limit 1`, [data.month]);
@@ -276,25 +388,80 @@ export async function executeToolCall(
         const q = await opts.db.query(`select question_id from tenant_close_questions where company_id=current_setting('app.company_id', true) and month=$1 and status='open'`, [data.month]);
         const ex = await opts.db.query(`select exception_id from tenant_close_exceptions where company_id=current_setting('app.company_id', true) and month=$1 and status='open'`, [data.month]);
         if (q.rows.length > 0 || ex.rows.length > 0) return finish(err(409, "close_blocked", "Close has open blockers.", "Call get_close_status / list_open_questions / list_exceptions, resolve blockers, then retry."));
+      } else {
+        const close = getClose(state, t.companyId, data.month);
+        if (!close) return finish(err(404, "not_found", "Close record not found for this month.", "Call get_close_status for a valid month."));
+        if (close.status === "approved") {
+          const structured = { company_id_scope: "session", month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." };
+          return finish(ok(structured, `${data.month} close is already approved.`));
+        }
+        // maker-checker: submitter cannot approve their own prepared/submitted close
+        if (close.submitted_by === t.userId) {
+          return finish(err(403, "self_approval_forbidden", "You cannot approve work you recorded/submitted.", "Ask another owner or reviewer to approve."));
+        }
+        const blockers = [
+          ...state.questions.filter((q) => q.companyId === t.companyId && q.month === data.month && q.status === "open").map((q) => q.question_id),
+          ...state.exceptions.filter((e) => e.companyId === t.companyId && e.month === data.month && e.status === "open").map((e) => e.exception_id),
+        ];
+        if (blockers.length > 0) return finish(err(409, "close_blocked", "Close has open blockers.", "Call get_close_status / list_open_questions / list_exceptions, resolve blockers, then retry."));
+      }
+
+      const hasConfirmation = !!(data.request_state && (data.confirmation_code || data.confirmation));
+      if (!hasConfirmation) {
+        const requestState = sealApprovalRequestState({
+          companyId: t.companyId,
+          userId: t.userId,
+          tool: "approve_close",
+          args: argsForConfirm,
+          expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+        });
+        const confirmationCode = makeConfirmationCode(requestState);
+        log("confirmation_required", t.companyId);
+        const structuredContent = {
+          ok: false,
+          confirmation_required: true,
+          confirmation_prompt: confirmationPrompt,
+          request_state: requestState,
+          confirmation_code: confirmationCode,
+          action: "approve_close",
+          month: data.month,
+          company_id_scope: "session",
+          error: { code: "confirmation_required", message: confirmationPrompt, next: "Confirm the action, then retry with the same request_state and confirmation_code." },
+        };
+        const text = [
+          `confirmation_required: ${confirmationPrompt}`,
+          `confirmation_code: ${confirmationCode}`,
+          `request_state: ${requestState}`,
+          "After the person confirms, call approve_close again with the same month/idempotency_key and include confirmation_code and request_state. Do not approve without confirmation.",
+        ].join("\n");
+        return { ok: false, status: 409, error: structuredContent.error, content: [{ type: "text", text }], structuredContent };
+      }
+      // Verify sealed requestState (bound to company/person/tool/args/expiry).
+      const verified = verifyApprovalRequestState({
+        requestState: String(data.request_state),
+        companyId: t.companyId,
+        userId: t.userId,
+        tool: "approve_close",
+        args: argsForConfirm,
+      });
+      if (!verified.ok) { log("confirmation_invalid", t.companyId); return err(409, verified.code, verified.reason, "Start the approval again to get a new confirmation."); }
+      const expectedCode = makeConfirmationCode(String(data.request_state));
+      if (data.confirmation_code && String(data.confirmation_code) !== expectedCode) {
+        log("confirmation_invalid", t.companyId);
+        return err(409, "invalid_confirmation_code", "Confirmation code did not match.", "Use the confirmation_code returned with the confirmation request.");
+      }
+      if (!data.confirmation_code && !data.confirmation) {
+        log("confirmation_invalid", t.companyId);
+        return err(409, "confirmation_required", confirmationPrompt, "Provide the confirmation_code from the confirmation request.");
+      }
+
+      if (opts?.db && opts?.setTenantContext) {
+        await opts.setTenantContext((text: string, params?: any[]) => opts.db!.query(text, params), t.companyId);
         const approvedAt = new Date().toISOString();
         await opts.db.query(`update tenant_closes set status='approved', approved_by=$2, approved_at=$3::timestamptz, updated_at=$3::timestamptz where company_id=current_setting('app.company_id', true) and month=$1`, [data.month, t.userId, approvedAt]);
         return finish(ok({ company_id_scope: "session", month: data.month, status: "approved", approved_at: approvedAt, approved_by_role: t.role, maker_checker: "passed", note: "Close approved." }, `${data.month} close approved.`));
       }
-      const close = getClose(state, t.companyId, data.month);
-      if (!close) return finish(err(404, "not_found", "Close record not found for this month.", "Call get_close_status for a valid month."));
-      if (close.status === "approved") {
-        const structured = { company_id_scope: "session", month: data.month, status: "already_approved", approved_at: close.approved_at, approved_by_role: t.role, maker_checker: "passed", note: "Already approved." };
-        return finish(ok(structured, `${data.month} close is already approved.`));
-      }
-      // maker-checker: submitter cannot approve their own prepared/submitted close
-      if (close.submitted_by === t.userId) {
-        return finish(err(403, "self_approval_forbidden", "You cannot approve work you recorded/submitted.", "Ask another owner or reviewer to approve."));
-      }
-      const blockers = [
-        ...state.questions.filter((q) => q.companyId === t.companyId && q.month === data.month && q.status === "open").map((q) => q.question_id),
-        ...state.exceptions.filter((e) => e.companyId === t.companyId && e.month === data.month && e.status === "open").map((e) => e.exception_id),
-      ];
-      if (blockers.length > 0) return finish(err(409, "close_blocked", "Close has open blockers.", "Call get_close_status / list_open_questions / list_exceptions, resolve blockers, then retry."));
+      const close = getClose(state, t.companyId, data.month)!;
       close.status = "approved";
       close.approved_by = t.userId;
       close.approved_at = asOf();
